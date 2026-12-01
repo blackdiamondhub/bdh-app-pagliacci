@@ -37,9 +37,9 @@ On the hub's **Settings → Pagliacci** page.
 
 ## Voice
 
-The assistant can order through these tools (every mode: guest, dashboard and owner). The hub only
+The assistant can order through these tools (both roles: guest and admin). The hub only
 offers them when `pagliacci` is in its `assistant_apps` setting (Settings > Location > Assistant), and
-the ordering tools in dashboard mode only when `assistant_dashboard_control` allows it.
+the ordering tools to a guest between stays only when `assistant_between_stays_control` allows it.
 
 | Tool | Does |
 |---|---|
@@ -60,9 +60,9 @@ needs the read-back `quote_token` and a spoken yes.
 
 ### Household preferences
 
-The app holds `prefs.read`. In an owner conversation (an admin signed in on that screen) while the
+The app holds `prefs.read`. In an admin conversation (an admin signed in on that screen) while the
 hub's Preferences switch is on, the hub passes the household's entries to the voice tools; guest
-and dashboard conversations never get them. `order_context` hands them to the model as statements,
+conversations never get them. `order_context` hands them to the model as statements,
 not instructions. When `add_to_order` applies the usual tweaks it leaves off a topping an entry
 says to keep off (`no olives`) and says so, and flags such a topping that's on the pie anyway. The
 readback and the confirm page repeat every diet and allergy entry, with the note that Pagliacci

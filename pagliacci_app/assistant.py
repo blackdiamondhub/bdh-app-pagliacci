@@ -21,7 +21,7 @@ The flow the tool descriptions steer the assistant through:
 Defaults: delivery to the saved home address, his default tip (20%), the
 primary card.
 
-The household's preferences (`prefs`) arrive only in owner conversations while
+The household's preferences (`prefs`) arrive only in admin conversations while
 the hub's Preferences switch is on. `order_context` hands them to the model,
 `add_to_order` keeps the usual tweaks off what an entry says to leave off,
 and the readback and confirm page repeat the diet and allergy entries without
@@ -35,7 +35,7 @@ import logging
 import re
 import time
 
-from bdh_sdk import DASHBOARD, GUEST, OWNER
+from bdh_sdk import ADMIN, GUEST
 from bdh_sdk import prefs as prefs_lib
 from bdh_sdk.tools import Tool, ToolError, ToolResult
 from django.urls import reverse
@@ -46,7 +46,7 @@ from . import service
 
 log = logging.getLogger(__name__)
 
-MODES = frozenset({GUEST, DASHBOARD, OWNER})
+MODES = frozenset({GUEST, ADMIN})  # both roles
 DRAFT_KEY = "voice_cart"
 QUOTE_KEY = "voice_quote"
 # A draft nobody touched for this long is someone else's old order.
@@ -148,7 +148,7 @@ def tools(mode=None):
 
 
 def run_tool(tool_id, args, mode=None, prefs=None):
-    """``prefs``: the household's preferences, which the hub passes only in an owner
+    """``prefs``: the household's preferences, which the hub passes only in an admin
     conversation with Preferences on. Used for this call only, never stored."""
     runner = _RUNNERS.get(tool_id)
     if runner is None:
