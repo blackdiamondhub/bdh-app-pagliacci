@@ -279,7 +279,9 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
         token = quoted["result"]["quote_token"]
         self.assertIn("6:30 PM", quoted["result"]["readback"])
         self.assertTrue(quoted.get("shown"), quoted)
-        self.assertEqual([p["path"] for p in self.broker.screen_pages], [f"/pagliacci/confirm/{token}/"])
+        pages = [p["path"] for p in self.broker.screen_pages]
+        self.assertTrue(pages[0].startswith("/pagliacci/draft/?v="), pages)
+        self.assertEqual(pages[1:], [f"/pagliacci/confirm/{token}/"])
         # While the hub's "needs a tap" setting is on (its default), voice can't place it at all...
         refused = sdk_tools.call_tool(session, assistant.PLACE_ORDER, {"quote_token": token})
         self.assertFalse(refused["ok"])
