@@ -56,6 +56,30 @@ class OrderError(PagliacciError):
     """The order can't be placed as asked; the message says why."""
 
 
+UNAVAILABLE = "Pagliacci isn't answering right now. Try again in a minute."
+
+
+def explain(error):
+    """What to tell the user about a failed Pagliacci call.
+
+    A 4xx with ``[{"Message": ...}]`` is Pagliacci refusing the order as built
+    (e.g. "Pepperoni cannot be removed from this line."): pass that on so it
+    can be fixed. Anything else is an outage.
+    """
+    m = re.search(r"HTTP 4\d\d: (.*)$", str(error), re.S)
+    if m:
+        # The library keeps only the first 200 characters of the body, so
+        # this can be cut-off JSON: pick the complete messages out of it.
+        said = []
+        for raw in re.findall(r'"Message"\s*:\s*"((?:[^"\\]|\\.)*)"', m.group(1)):
+            text = raw.replace('\\"', '"').strip()
+            if text and text not in said:
+                said.append(text)
+        if said:
+            return "Pagliacci says: " + " ".join(said)
+    return UNAVAILABLE
+
+
 def local_now():
     """Store-local wall time (naive), which is what Pagliacci's slots and dates use.
 

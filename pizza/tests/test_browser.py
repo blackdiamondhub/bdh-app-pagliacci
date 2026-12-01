@@ -3,6 +3,7 @@
 import contextlib
 import os
 import pathlib
+from unittest.mock import patch
 
 from bdh_sdk import storage
 from bdh_sdk.plugins import OWNER
@@ -98,6 +99,86 @@ class BrowserTests(StaticLiveServerTestCase):
         from selenium.webdriver.common.action_chains import ActionChains
 
         ActionChains(self.driver).click_and_hold(self.css(selector)).pause(2).release().perform()
+
+    def test_card_text_never_spills_out_of_its_card(self):
+        """The longest real descriptions and names stay inside every card, price included."""
+        import json
+
+        from pagliacci.models import Menu
+
+        from pizza import service
+
+        raw = fakes.load("menu_cache.json")
+        long_desc = ("Soppressata, pineapple, jalapenos, on mozzarella and our seasoned tomato sauce. Finished with "
+                     "hot honey. A portion of sales from every Roldan sold goes to RAVE Foundation, funding soccer "
+                     "balls for kids in underserved communities across Washington. Walnuts on the side.")
+        renamed = 0
+
+        def lengthen(node):
+            nonlocal renamed
+            if isinstance(node, dict):
+                if "Description" in node and "Name" in node:
+                    node["Description"] = long_desc
+                    if renamed < 6:
+                        node["Name"] = "Molly Moon's Peppermint Candy Cane Ice Cream " + node["Name"]
+                        renamed += 1
+                for v in node.values():
+                    lengthen(v)
+            elif isinstance(node, list):
+                for v in node:
+                    lengthen(v)
+
+        lengthen(raw)
+        long_menu = Menu.from_raw(json.loads(json.dumps(raw)))
+        stack = contextlib.ExitStack()
+        self.addCleanup(stack.close)
+        stack.enter_context(patch("pizza.service.get_menu", lambda c, store_id=None: long_menu))
+        service.session.reset()
+
+        check = """
+            const out = [];
+            const inside = (a, b) => a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5
+                && a.left >= b.left - 0.5 && a.right <= b.right + 0.5;
+            for (const c of document.querySelectorAll('#pz-grid .pz-it')) {
+              const box = c.getBoundingClientRect(), d = c.querySelector('.d'), p = c.querySelector('.p');
+              const name = c.querySelector('.n').textContent;
+              for (const el of [c.querySelector('.n'), d, p]) {
+                if (el && !inside(el.getBoundingClientRect(), box))
+                  out.push(name + ': ' + el.className + ' outside card');
+              }
+              if (d) {
+                const lh = parseFloat(getComputedStyle(d).lineHeight);
+                // A taller box than two lines shows part of the clipped third one.
+                if (d.clientHeight > 2 * lh + 0.5) out.push(name + ': description box taller than 2 lines');
+                if (d.textContent.includes('$')) out.push(name + ': price inside the description');
+                if (p && d.getBoundingClientRect().bottom > p.getBoundingClientRect().top + 0.5)
+                  out.push(name + ': description overlaps the price');
+              }
+              if (p && p.scrollWidth > p.clientWidth + 0.5) out.push(name + ': price cut off');
+            }
+            for (const k of document.querySelectorAll('.pz-pk')) {
+              const label = k.querySelector('div');
+              if (!inside(label.getBoundingClientRect(), k.getBoundingClientRect()))
+                out.push(label.textContent + ': picker label outside card');
+            }
+            return out;"""
+        d = self.driver
+        d.get(self.live_server_url + reverse("pizza"))
+        d.execute_script("localStorage.clear()")
+        d.refresh()
+        self.text_in("#pz-grid", "This season")
+        tabs = d.execute_script("return [...document.querySelectorAll('.pz-tab[data-tab]')].map(t => t.dataset.tab)")
+        self.assertGreater(len(tabs), 3)
+        problems = []
+        for key in tabs:
+            self.click(f'.pz-tab[data-tab="{key}"]')
+            self.until(lambda drv: drv.find_elements("css selector", "#pz-grid .pz-it"), f"{key} cards")
+            self.shot(f"cards-{key}")
+            problems += [f"[{key}] {p}" for p in d.execute_script(check)]
+        self.click('.pz-tab[data-act="half"]')
+        self.until(lambda drv: drv.find_elements("css selector", ".pz-pk"), "the pie picker")
+        problems += d.execute_script(check)
+        self.assertEqual(problems, [])
 
     def test_half_and_half_to_a_placed_order(self):
         d = self.driver
