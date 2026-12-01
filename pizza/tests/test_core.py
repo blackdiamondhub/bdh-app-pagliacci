@@ -1,7 +1,9 @@
 """Cart lines, wire encoding, the menu screen and the order-history summary (no network, no broker)."""
 
+import ast
 import copy
 import datetime as dt
+from pathlib import Path
 
 from django.test import SimpleTestCase
 from pagliacci.models import OrderHistoryItem
@@ -18,6 +20,19 @@ TODAY = fakes.NOW.date()
 def half_and_half(left=MARGHERITA, right=EXTRA_PEPPERONI, size=3, lt=None, rt=None, qty=1):
     return {"cat": 1, "size": size, "qty": qty,
             "halves": [{"item": left, "toppings": lt or {}}, {"item": right, "toppings": rt or {}}]}
+
+
+class PluginSourceTests(SimpleTestCase):
+    def test_the_spec_id_is_a_literal_the_catalog_can_read(self):
+        from pizza.plugin import APP_ID
+
+        source = (Path(__file__).resolve().parent.parent / "plugin.py").read_text(encoding="utf-8")
+        calls = [n for n in ast.walk(ast.parse(source))
+                 if isinstance(n, ast.Call) and getattr(n.func, "id", None) == "PluginSpec"]
+        ids = [k.value for call in calls for k in call.keywords if k.arg == "id"]
+        self.assertEqual(len(ids), 1)
+        self.assertIsInstance(ids[0], ast.Constant)
+        self.assertEqual(ids[0].value, APP_ID)
 
 
 class WireTests(SimpleTestCase):
