@@ -135,7 +135,7 @@ class BrowserTests(StaticLiveServerTestCase):
         stack.enter_context(patch("pizza.service.get_menu", lambda c, store_id=None: long_menu))
         service.session.reset()
 
-        check = """
+        check = r"""
             const out = [];
             const inside = (a, b) => a.top >= b.top - 0.5 && a.bottom <= b.bottom + 0.5
                 && a.left >= b.left - 0.5 && a.right <= b.right + 0.5;
@@ -151,6 +151,14 @@ class BrowserTests(StaticLiveServerTestCase):
                 // A taller box than two lines shows part of the clipped third one.
                 if (d.clientHeight > 2 * lh + 0.5) out.push(name + ': description box taller than 2 lines');
                 if (d.textContent.includes('$')) out.push(name + ': price inside the description');
+                // Shortened on a word boundary by JS, so the CSS clamp never has to cut mid-word.
+                const shown = d.textContent, full = (d.dataset.full || shown).replace(/\s+/g, ' ');
+                if (d.scrollHeight > d.clientHeight + 1) out.push(name + ': description still overflows');
+                if (shown !== full) {
+                  const kept = shown.replace(/\u2026$/, '');
+                  if (!shown.endsWith('\u2026') || !full.startsWith(kept) || /\w/.test(full[kept.length] || ' '))
+                    out.push(name + ': description not cut on a word: ' + shown);
+                }
                 if (p && d.getBoundingClientRect().bottom > p.getBoundingClientRect().top + 0.5)
                   out.push(name + ': description overlaps the price');
               }

@@ -52,6 +52,9 @@ def _guarded(fn):
             log.warning("Pagliacci request failed: %s", e)
             said = service.explain(e)
             return _error(said, status=502 if said == service.UNAVAILABLE else 400)
+        except Exception:
+            log.exception("%s failed", fn.__name__)
+            raise
 
     view.__name__ = fn.__name__
     return view

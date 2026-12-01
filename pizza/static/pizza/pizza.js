@@ -140,7 +140,31 @@
     $("pz-grid").innerHTML = t.sections.map((s) =>
       `<div class="pz-sec">${esc(s.title)}</div><div class="pz-grid">${s.items.map((it) => card(it, s.kind)).join("")}</div>`).join("");
     $("pz-grid").scrollTop = 0;
+    fitDescs();
   }
+
+  // line-clamp cuts mid-word ("sea sal..."); drop whole words until two lines fit instead.
+  function fitDescs() {
+    for (const d of $("pz-grid").querySelectorAll(".pz-it .d")) {
+      const full = d.dataset.full || (d.dataset.full = d.textContent);
+      d.classList.add("fit");
+      d.textContent = full;
+      if (d.scrollHeight > d.clientHeight + 1) {
+        const words = full.split(/\s+/);
+        let lo = 0, hi = words.length;
+        while (lo < hi) {
+          const mid = (lo + hi + 1) >> 1;
+          d.textContent = words.slice(0, mid).join(" ").replace(/[\s,;:.\u00b7-]+$/, "") + "\u2026";
+          if (d.scrollHeight > d.clientHeight + 1) hi = mid - 1; else lo = mid;
+        }
+        d.textContent = words.slice(0, lo).join(" ").replace(/[\s,;:.\u00b7-]+$/, "") + "\u2026";
+      }
+      d.classList.remove("fit");
+    }
+  }
+  let fitTimer;
+  window.addEventListener("resize", () => { clearTimeout(fitTimer); fitTimer = setTimeout(fitDescs, 150); });
+  if (document.fonts) document.fonts.ready.then(() => fitDescs());
 
   $("pz-tabs").addEventListener("click", (e) => {
     const b = e.target.closest("button");
