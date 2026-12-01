@@ -29,7 +29,7 @@ class ManifestTests(TransactionTestCase):
         assert_plugin_importable("pagliacci_app.plugin")
         m = spec.manifest()
         self.assertEqual((m["network"], m["lifecycle"]), ("outbound", "on_demand"))
-        self.assertEqual(m["permissions"], [])
+        self.assertEqual(m["permissions"], ["prefs.read"])
         types = {s.key: s.type for s in spec.settings}
         self.assertEqual(types, {"email": "str", "password": "secret", "default_tip": "int", "store_id": "int",
                                  "require_pin_guest": "bool", "order_pin": "secret"})
