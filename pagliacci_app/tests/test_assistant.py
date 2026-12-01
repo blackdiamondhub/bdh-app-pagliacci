@@ -6,7 +6,7 @@ import time
 from unittest.mock import patch
 
 from bdh_sdk import storage
-from bdh_sdk.plugins import DASHBOARD, GUEST, OWNER
+from bdh_sdk.plugins import ADMIN, GUEST
 from bdh_sdk.tools import ToolError
 from django.test import TransactionTestCase
 from pagliacci.models import OrderHistoryItem
@@ -40,7 +40,7 @@ class BrokerMixin:
         self.mocks["submit"].assert_not_called()
 
 
-def run(tool, mode=OWNER, **args):
+def run(tool, mode=ADMIN, **args):
     return assistant.run_tool(tool, args, mode=mode)
 
 
@@ -51,7 +51,7 @@ def plain(result):
 
 class ToolListTests(TransactionTestCase):
     def test_every_tool_in_every_mode_the_kitchen_screen_can_be_in(self):
-        for mode in (GUEST, DASHBOARD, OWNER):
+        for mode in (GUEST, ADMIN):
             tools = {t.id: t for t in assistant.tools(mode=mode)}
             self.assertEqual(len(tools), 9)
             for t in tools.values():
@@ -126,8 +126,8 @@ class DraftOnScreenTests(BrokerMixin, TransactionTestCase):
         from bdh_sdk import tools as sdk_tools
 
         self.broker.staff_screens = {"kitchen"}
-        for tool in assistant.tools(mode=OWNER):
-            self.broker.add_tool(tool, lambda a, t=tool.id: assistant.run_tool(t, a, mode=OWNER))
+        for tool in assistant.tools(mode=ADMIN):
+            self.broker.add_tool(tool, lambda a, t=tool.id: assistant.run_tool(t, a, mode=ADMIN))
         session = sdk_tools.open_session(screen="kitchen")
         out = sdk_tools.call_tool(session, assistant.REORDER_LAST, {})
         self.assertTrue(out["ok"], out)
@@ -137,7 +137,7 @@ class DraftOnScreenTests(BrokerMixin, TransactionTestCase):
 
 
 class ConversationTests(BrokerMixin, TransactionTestCase):
-    def build_two_pizzas(self, mode=OWNER):
+    def build_two_pizzas(self, mode=ADMIN):
         run(assistant.ADD_TO_ORDER, mode, item="margarita", half2="extra pepperoni", size="17 inch",
             add="mushrooms", remove="basil")
         run(assistant.ADD_TO_ORDER, mode, item="Brooklyn Bridge", size="large", as_usual=False)
@@ -260,15 +260,23 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
             run(assistant.PLACE_ORDER, GUEST, quote_token=out["quote_token"], pin="1111")
         self.assert_nothing_ordered()
         self.assertTrue(run(assistant.PLACE_ORDER, GUEST, quote_token=out["quote_token"], pin="2468")["placed"])
-        # The owner's screen never needs it.
-        self.assertNotIn("pin", self.build_two_pizzas(OWNER))
+        # An admin's screen never needs it.
+        self.assertNotIn("pin", self.build_two_pizzas(ADMIN))
+
+    def test_pin_follows_the_role_under_old_mode_names(self):
+        # Hubs before SDK 0.57 said "dashboard" for a guest between stays and "owner" for an admin.
+        self.broker.settings[("pagliacci", "require_pin_guest")] = True
+        self.assertTrue(service.pin_required("dashboard"))
+        self.assertTrue(service.pin_required(GUEST))
+        self.assertFalse(service.pin_required("owner"))
+        self.assertFalse(service.pin_required(ADMIN))
 
     def test_through_a_hub_voice_session(self):
         from bdh_sdk import tools as sdk_tools
 
         self.broker.staff_screens = {"kitchen"}  # MI's kitchen screen is signed in as admin
-        for tool in assistant.tools(mode=OWNER):
-            self.broker.add_tool(tool, lambda a, t=tool.id: assistant.run_tool(t, a, mode=OWNER))
+        for tool in assistant.tools(mode=ADMIN):
+            self.broker.add_tool(tool, lambda a, t=tool.id: assistant.run_tool(t, a, mode=ADMIN))
         session = sdk_tools.open_session(screen="kitchen")
         listed = {t["name"] for t in sdk_tools.list_tools(session)}
         self.assertIn(assistant.PLACE_ORDER, listed)
@@ -300,11 +308,11 @@ PREFS = [{"text": "Nut allergy (Ana)", "kind": "diet"}, {"text": "No mushrooms p
 
 
 def with_prefs(tool, prefs=PREFS, **args):
-    return plain(assistant.run_tool(tool, args, mode=OWNER, prefs=prefs))
+    return plain(assistant.run_tool(tool, args, mode=ADMIN, prefs=prefs))
 
 
 class PreferencesTests(BrokerMixin, TransactionTestCase):
-    """The household's preferences, when the hub passes them (owner conversations only)."""
+    """The household's preferences, when the hub passes them (admin conversations only)."""
 
     def usual_mushrooms(self):
         raw = fakes.load("order_history.json")

@@ -1,6 +1,7 @@
 import json
 import logging
 
+from bdh_sdk import ADMIN
 from django.http import JsonResponse
 from django.middleware.csrf import get_token
 from django.shortcuts import render
@@ -35,7 +36,7 @@ def _error(msg, status=400):
 
 
 def _mode(request):
-    return getattr(request, "bdh_mode", None) or "owner"
+    return getattr(request, "bdh_mode", None) or ADMIN
 
 
 def _guarded(fn):

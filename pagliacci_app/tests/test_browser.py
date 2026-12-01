@@ -6,7 +6,7 @@ import pathlib
 from unittest.mock import patch
 
 from bdh_sdk import storage
-from bdh_sdk.plugins import OWNER
+from bdh_sdk.plugins import ADMIN
 from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import tag
 from django.urls import reverse
@@ -250,10 +250,10 @@ class BrowserTests(StaticLiveServerTestCase):
         self.mocks["submit"].assert_not_called()
 
     def test_voice_confirm_page(self):
-        run(assistant.ADD_TO_ORDER, OWNER, item="margherita", half2="extra pepperoni", size="17",
+        run(assistant.ADD_TO_ORDER, ADMIN, item="margherita", half2="extra pepperoni", size="17",
             add="mushrooms")
-        run(assistant.ADD_TO_ORDER, OWNER, item="brooklyn bridge", size="17", as_usual=False)
-        token = plain(run(assistant.QUOTE_ORDER, OWNER, time="6:30 pm"))["quote_token"]
+        run(assistant.ADD_TO_ORDER, ADMIN, item="brooklyn bridge", size="17", as_usual=False)
+        token = plain(run(assistant.QUOTE_ORDER, ADMIN, time="6:30 pm"))["quote_token"]
         self.driver.get(self.live_server_url + reverse("pagliacci_confirm", args=[token]))
         self.text_in("#pz-confirm-body", "6:30 PM")
         self.shot("5-confirm")
@@ -267,10 +267,10 @@ class BrowserTests(StaticLiveServerTestCase):
         """The draft popup: every line inside the page and the hint beside it, nothing to tap."""
         from selenium.webdriver.common.by import By
 
-        run(assistant.ADD_TO_ORDER, OWNER, item="margherita", half2="extra pepperoni", size="17",
+        run(assistant.ADD_TO_ORDER, ADMIN, item="margherita", half2="extra pepperoni", size="17",
             add="mushrooms")
-        run(assistant.ADD_TO_ORDER, OWNER, item="brooklyn bridge", size="17", as_usual=False)
-        run(assistant.ADD_TO_ORDER, OWNER, item="caesar salad")
+        run(assistant.ADD_TO_ORDER, ADMIN, item="brooklyn bridge", size="17", as_usual=False)
+        run(assistant.ADD_TO_ORDER, ADMIN, item="caesar salad")
         self.driver.get(self.live_server_url + reverse("pagliacci_draft"))
         self.text_in("#pz-draft-body", "Brooklyn Bridge")
         self.shot("7-draft")

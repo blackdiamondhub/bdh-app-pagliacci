@@ -15,7 +15,8 @@ import threading
 import time
 from collections import Counter
 
-from bdh_sdk import secrets
+from bdh_sdk import GUEST, secrets
+from bdh_sdk.plugins import normalize_mode
 from bdh_sdk.settings import app_setting, as_bool
 from bdh_sdk.storage import app_state
 from pagliacci import submit as psubmit
@@ -106,7 +107,7 @@ def default_tip():
 
 
 def pin_required(mode):
-    return mode == "guest" and bool(setting("require_pin_guest", False, cast=as_bool))
+    return normalize_mode(mode) == GUEST and bool(setting("require_pin_guest", False, cast=as_bool))
 
 
 def check_pin(pin):

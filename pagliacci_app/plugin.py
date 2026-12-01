@@ -30,13 +30,13 @@ spec = PluginSpec(
         Setting("store_id", "Store number", type=INT, default=0, minimum=0,
                 help="Leave at 0 to use the store you order from most."),
         Setting("require_pin_guest", "Require PIN to order in guest mode", type=BOOL, default=False,
-                help="Guests can always browse; with this on, placing an order asks for the PIN below."),
+                help="Guests (anyone not signed in) can always browse; with this on, placing an order asks for the PIN below."),
         Setting("order_pin", "Ordering PIN", type=SECRET,
                 help="Digits asked for before a guest-mode order when the option above is on."),
     ),
     api_version=2,
     # Reads its own settings and secrets, and the household's preferences ("no olives",
-    # "nut allergy"), which the hub passes to its voice tools only in an owner
+    # "nut allergy"), which the hub passes to its voice tools only in an admin
     # conversation while Preferences is on. Never stored: only the item changes are.
     permissions=("prefs.read",),
     # Talks to Pagliacci's ordering API and loads menu photos from its CDN.

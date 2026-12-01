@@ -5,7 +5,7 @@ import pathlib
 import re
 from unittest.mock import patch
 
-from bdh_sdk.plugins import OWNER
+from bdh_sdk.plugins import ADMIN
 from django.test import Client, TransactionTestCase
 from django.urls import reverse
 from pagliacci.models import PendingOrder
@@ -167,10 +167,10 @@ class ApiTests(BrokerMixin, TransactionTestCase):
 
 class ConfirmPageTests(BrokerMixin, TransactionTestCase):
     def voice_quote(self):
-        run(assistant.ADD_TO_ORDER, OWNER, item="margherita", half2="extra pepperoni", size="17",
+        run(assistant.ADD_TO_ORDER, ADMIN, item="margherita", half2="extra pepperoni", size="17",
             add="mushrooms")
-        run(assistant.ADD_TO_ORDER, OWNER, item="margherita", size="13", as_usual=False)
-        return plain(run(assistant.QUOTE_ORDER, OWNER, time="6:30 pm"))["quote_token"]
+        run(assistant.ADD_TO_ORDER, ADMIN, item="margherita", size="13", as_usual=False)
+        return plain(run(assistant.QUOTE_ORDER, ADMIN, time="6:30 pm"))["quote_token"]
 
     def act(self, token, body):
         return self.client.post(reverse("pagliacci_confirm_place", args=[token]), json.dumps(body),
@@ -190,7 +190,7 @@ class ConfirmPageTests(BrokerMixin, TransactionTestCase):
     def test_repeats_the_diet_notes_from_the_readback(self):
         token = self.voice_quote()
         self.assertNotContains(self.client.get(reverse("pagliacci_confirm", args=[token])), "pz-diet")
-        assistant.run_tool(assistant.QUOTE_ORDER, {"time": "6:30 pm"}, mode=OWNER,
+        assistant.run_tool(assistant.QUOTE_ORDER, {"time": "6:30 pm"}, mode=ADMIN,
                            prefs=[{"text": "Nut allergy (Ana)", "kind": "diet"},
                                   {"text": "No olives", "kind": "likes"}])
         token = service.state().get(assistant.QUOTE_KEY)["token"]
@@ -237,9 +237,9 @@ class ConfirmPageTests(BrokerMixin, TransactionTestCase):
 
 class DraftPageTests(BrokerMixin, TransactionTestCase):
     def test_shows_the_draft_with_nothing_to_tap(self):
-        run(assistant.ADD_TO_ORDER, OWNER, item="margherita", half2="extra pepperoni", size="17",
+        run(assistant.ADD_TO_ORDER, ADMIN, item="margherita", half2="extra pepperoni", size="17",
             add="mushrooms")
-        run(assistant.ADD_TO_ORDER, OWNER, item="caesar salad")
+        run(assistant.ADD_TO_ORDER, ADMIN, item="caesar salad")
         view = self.client.get(reverse("pagliacci_draft"))
         self.assertEqual(view.status_code, 200)
         self.assertEqual(view["Cache-Control"], "no-store")
