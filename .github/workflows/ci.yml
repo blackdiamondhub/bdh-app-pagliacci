@@ -11,3 +11,4 @@ jobs:
     uses: blackdiamondhub/bdh-sdk/.github/workflows/app-ci.yml@v0
     with:
       app_id: pizza
+      selenium: true
