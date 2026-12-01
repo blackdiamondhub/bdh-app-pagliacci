@@ -58,6 +58,18 @@ while the hub's "voice purchases need a tap" setting is on (its default) the hub
 voice, and the tap on the confirm page is the only way to order. With that setting off it still
 needs the read-back `quote_token` and a spoken yes.
 
+### Household preferences
+
+The app holds `prefs.read`. In an owner conversation (an admin signed in on that screen) while the
+hub's Preferences switch is on, the hub passes the household's entries to the voice tools; guest
+and dashboard conversations never get them. `order_context` hands them to the model as statements,
+not instructions. When `add_to_order` applies the usual tweaks it leaves off a topping an entry
+says to keep off (`no olives`) and says so, and flags such a topping that's on the pie anyway. The
+readback and the confirm page repeat every diet and allergy entry, with the note that Pagliacci
+can't promise an order is allergen-free. The draft stores only the item changes, never preference
+text; the diet notes ride with the quote only (gone once it's placed, cancelled, replaced or 30
+minutes old) so its confirm page can show them.
+
 ## Safety
 
 Every order is real and paid. Tests mock `submit_order`; nothing in this repo submits an order
@@ -66,7 +78,7 @@ addresses or cards.
 
 ## Container (hub API 2)
 
-`network: outbound` (Pagliacci's API and CDN), `lifecycle: on_demand`, no permissions.
+`network: outbound` (Pagliacci's API and CDN), `lifecycle: on_demand`, permission `prefs.read`.
 
 ## Development
 

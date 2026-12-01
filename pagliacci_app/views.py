@@ -155,8 +155,10 @@ def confirm(request, token):
         q["pizzas"] = sum(d["qty"] for d in q["lines"] if d["pizza"])
     except ToolError as e:
         q, problem = None, _screen_msg(e)
+        saved = {}
     return render(request, "pagliacci/confirm.html", {
         "q": q, "problem": problem, "token": token,
+        "diet": saved.get("diet") or [] if q else [], "allergen_note": assistant.ALLERGEN_NOTE,
         "pin_required": service.pin_required(_mode(request)),
     })
 

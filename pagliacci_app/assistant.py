@@ -20,15 +20,23 @@ The flow the tool descriptions steer the assistant through:
 
 Defaults: delivery to the saved home address, his default tip (20%), the
 primary card.
+
+The household's preferences (`prefs`) arrive only in owner conversations while
+the hub's Preferences switch is on. `order_context` hands them to the model,
+`add_to_order` keeps the usual tweaks off what an entry says to leave off,
+and the readback and confirm page repeat the diet and allergy entries without
+ever promising an order is allergen-free. Only item changes are stored.
 """
 
 from __future__ import annotations
 
 import datetime as dt
 import logging
+import re
 import time
 
 from bdh_sdk import DASHBOARD, GUEST, OWNER
+from bdh_sdk import prefs as prefs_lib
 from bdh_sdk.tools import Tool, ToolError, ToolResult
 from django.urls import reverse
 from pagliacci.exceptions import PagliacciError
@@ -118,7 +126,7 @@ def tools(mode=None):
         Tool(QUOTE_ORDER, "Price the Pagliacci order",
              "Price the draft. Needs a time: if they didn't say, ask 'ASAP or a later time?' (never assume "
              "ASAP). Read the readback fully: pizza count, each pie/half + changes, address, time, subtotal, "
-             "tip %, total. Then follow 'next'.",
+             "tip %, total, diet notes. Never call an order allergen-safe. Then follow 'next'.",
              params={"type": "object", "properties": {
                  "time": _p("'asap' or the time they said, e.g. '5:15 pm', '6 pm tomorrow'."),
                  "pickup": {"type": "boolean", "description": "True for pickup (default delivery to home)."},
@@ -139,12 +147,14 @@ def tools(mode=None):
     ]
 
 
-def run_tool(tool_id, args, mode=None):
+def run_tool(tool_id, args, mode=None, prefs=None):
+    """``prefs``: the household's preferences, which the hub passes only in an owner
+    conversation with Preferences on. Used for this call only, never stored."""
     runner = _RUNNERS.get(tool_id)
     if runner is None:
         raise ToolError(f"Unknown tool {tool_id!r}")
     try:
-        return runner(args or {}, mode)
+        return runner(args or {}, mode, prefs_lib.parse(prefs))
     except (cartlib.CartError, service.OrderError, service.NotConfigured) as e:
         raise ToolError(str(e)) from e
     except PagliacciError as e:
@@ -191,14 +201,57 @@ def _on_screen(answer):
 # --- runners ---------------------------------------------------------------------
 
 
-def _order_context(args, mode):
+def _order_context(args, mode, household=()):
     ctx = service.context()
     return {"summary": ctx["text"],
             "defaults": f"Delivery to the saved home address, {service.default_tip()}% tip, primary card. "
-                        "Always ask: ASAP or a later time?"}
+                        "Always ask: ASAP or a later time?",
+            **prefs_lib.for_model(household)}
 
 
-def _search_menu(args, mode):
+# --- the household's preferences ------------------------------------------------------
+# Only a hint for the model, which reads the entries themselves: a "no olives" style
+# entry that names a topping keeps the usual tweaks from adding it, and flags it when
+# it's on the pie anyway.
+
+_AVOID = re.compile(r"\b(no|not|don'?t|doesn'?t|never|without|hates?|dislikes?|avoids?|allerg\w*|"
+                    r"intoleran\w*|can'?t (have|eat))\b")
+_VAGUE = {"fresh", "roasted", "red", "green", "sliced", "house", "extra", "whole", "baby", "sweet", "toasted",
+          "shaved", "grated", "garden", "organic", "and", "the", "with"}
+
+
+def _stem(word):
+    if word.endswith("oes"):
+        return word[:-2]
+    if word.endswith("s") and not word.endswith("ss"):
+        return word[:-1]
+    return word
+
+
+def _words(text):
+    return {_stem(w) for w in re.findall(r"[a-z]+", text.lower())}
+
+
+def _avoided(household):
+    """``[(entry text, its words)]`` for the entries saying to keep something off."""
+    return [(p["text"], _words(p["text"])) for p in household
+            if p["kind"] in (prefs_lib.DIET, prefs_lib.LIKES) and _AVOID.search(p["text"].lower())]
+
+
+def _clash(name, avoided):
+    """The entry text that says to keep topping ``name`` off, or None."""
+    words = {w for w in _words(name) if len(w) > 2 and w not in _VAGUE}
+    return next((text for text, said in avoided if words & said), None)
+
+
+def _on_pie(cat, item, toppings):
+    """The names of the toppings a half ends up with (recipe minus left-offs plus adds)."""
+    off = {int(t) for t, level in toppings.items() if level == cartlib.NONE}
+    on = (cartlib.recipe(item) - off) | {int(t) for t, level in toppings.items() if level != cartlib.NONE}
+    return [t.Name for t in (cat.find_topping(tid) for tid in sorted(on)) if t]
+
+
+def _search_menu(args, mode, household=()):
     menu = service.menu()
     today = service.local_now().date()
     query = cartlib._norm(args.get("query"))
@@ -269,7 +322,7 @@ def _usual():
         return {}
 
 
-def _add_to_order(args, mode):
+def _add_to_order(args, mode, household=()):
     menu = service.menu()
     cat, it = cartlib.find_item(menu, args["item"])
     pizza = cartlib.is_pizza(cat)
@@ -282,13 +335,27 @@ def _add_to_order(args, mode):
             raise cartlib.CartError(f"{it.Name} can't be half & half.")
         _, it2 = cartlib.find_item(menu, args["half2"], pizza=True)
         halves.append((it2, args.get("add2"), args.get("remove2"), args.get("extra2")))
+    avoided = _avoided(household) if pizza else []
     built = []
+    flagged = []
     for item, add, remove, extra in halves:
         half = _half(cat, item, add, remove, extra)
         tweak = (usual.get("tweaks") or {}).get(str(item.ID))
         if as_usual and tweak and not (add or remove or extra):
-            half["toppings"] = dict(tweak["toppings"])
-            notes.append(f"{item.Name} the usual way ({tweak['text']})")
+            toppings, skipped = {}, []
+            for tid, level in tweak["toppings"].items():
+                t = cat.find_topping(int(tid)) if level != cartlib.NONE else None
+                if t and _clash(t.Name, avoided):
+                    skipped.append(t.Name.lower())
+                else:
+                    toppings[tid] = level
+            half["toppings"] = toppings
+            notes.append(f"{item.Name} the usual way ({tweak['text']})"
+                         + (f" but without {', '.join(skipped)} (household preference)" if skipped else ""))
+        for name in _on_pie(cat, item, half["toppings"]) if avoided else ():
+            said = _clash(name, avoided)
+            if said:
+                flagged.append(f"{item.Name} has {name.lower()} (household: \"{said}\")")
         built.append(half)
     if args.get("size"):
         size = cartlib.find_size(cat, it, args["size"])
@@ -311,12 +378,15 @@ def _add_to_order(args, mode):
     out = {"added": cartlib.describe(menu, line)["text"], **_order_state(menu, lines)}
     if notes:
         out["applied"] = "; ".join(notes) + ". Mention this in the readback."
+    if flagged:
+        out["check"] = ("; ".join(flagged) + ". Ask whether to leave it off (remove_from_order, then "
+                        "add_to_order with remove).")
     if cartlib.tab_of(cat) == "beer-wine":
         out["note"] = "Alcohol: someone 21+ with ID must take the delivery."
     return _on_screen(out)
 
 
-def _remove_from_order(args, mode):
+def _remove_from_order(args, mode, household=()):
     menu = service.menu()
     lines = _draft()
     if args.get("all"):
@@ -330,7 +400,7 @@ def _remove_from_order(args, mode):
     return _on_screen({"removed": cartlib.describe(menu, gone)["text"], **_order_state(menu, lines)})
 
 
-def _reorder_last(args, mode):
+def _reorder_last(args, mode, household=()):
     menu = service.menu()
     last = service.context()["data"].get("last")
     if not last or not last.get("cart"):
@@ -343,11 +413,11 @@ def _reorder_last(args, mode):
     return _on_screen(out)
 
 
-def _show_order(args, mode):
+def _show_order(args, mode, household=()):
     return _on_screen(_order_state(service.menu(), _draft()))
 
 
-def _list_times(args, mode):
+def _list_times(args, mode, household=()):
     delivery = not args.get("pickup")
     day = service.local_now().date()
     if args.get("day") == "tomorrow":
@@ -360,8 +430,19 @@ def _list_times(args, mode):
     return {"first": labels[0], "last": labels[-1], "times": labels}
 
 
-def readback(q):
-    """The words read out before ordering. Every number in them comes from the quote."""
+ALLERGEN_NOTE = "Pagliacci can't promise any order is free of allergens; check with the store if it matters."
+
+
+def diet_text(diet):
+    """The diet and allergy notes repeated with the readback, or "" when there are none."""
+    if not diet:
+        return ""
+    return f"Diet and allergy notes: {'; '.join(diet)}. {ALLERGEN_NOTE}"
+
+
+def readback(q, diet=()):
+    """The words read out before ordering. Every number in them comes from the quote; the
+    household's diet and allergy notes are repeated at the end, never as a promise."""
     pies = [d for d in q["lines"] if d["pizza"]]
     others = [d for d in q["lines"] if not d["pizza"]]
     pizzas = sum(d["qty"] for d in pies)
@@ -378,6 +459,8 @@ def readback(q):
     parts.append(f"Subtotal ${q['subtotal']:.2f}, tip {q['tip_pct']}% (${q['tip']:.2f}), "
                  f"total ${q['total']:.2f} with tax{' and delivery' if q['delivery'] else ''}, "
                  f"on the {q['card']['brand']} ending {q['card']['last4']}.")
+    if diet:
+        parts.append(diet_text(diet))
     return " ".join(parts)
 
 
@@ -387,7 +470,7 @@ def confirm_path(token):
     return reverse("pagliacci_confirm", args=[token])
 
 
-def _quote_order(args, mode):
+def _quote_order(args, mode, household=()):
     lines = _draft()
     if not lines:
         raise ToolError("The draft order is empty. Add something first.")
@@ -395,11 +478,14 @@ def _quote_order(args, mode):
     slot = service.resolve_time(args.get("time"), delivery=delivery)
     q = service.quote(lines, delivery=delivery, slot=slot, tip_pct=args.get("tip_percent"))
     view = {k: v for k, v in q.items() if k not in ("fingerprint", "cart")}
+    diet = prefs_lib.diet(household)
+    # The diet notes ride with the quote (gone once it's placed, cancelled, replaced or
+    # 30 minutes old) only so its confirm page can repeat them; the draft never has them.
     service.state().set(QUOTE_KEY, {"token": q["token"], "lines": lines, "delivery": delivery,
                                     "slot": q["slot"], "tip_pct": q["tip_pct"], "card": q["card"]["id"],
                                     "building": q["building"]["id"] if q["building"] else None,
-                                    "at": time.time(), "view": view})
-    out = {"readback": readback(q), "quote_token": q["token"],
+                                    "at": time.time(), "view": view, "diet": diet})
+    out = {"readback": readback(q, diet), "quote_token": q["token"],
            "next": ("Read the readback out in full and ask 'Sound good?'. The order is also on the screen "
                     "(if 'shown'): say 'tap Confirm on the screen if it looks right'. Only on a clear yes "
                     "call place_order with this quote_token.")}
@@ -441,7 +527,7 @@ def cancel_saved(token):
         service.state().delete(QUOTE_KEY)
 
 
-def _place_order(args, mode):
+def _place_order(args, mode, household=()):
     result = place_saved(args.get("quote_token"), args.get("pin"), mode)
     if result["status"] == "placed":
         when = f", arriving around {result['promise_label']}" if result.get("promise_label") else ""

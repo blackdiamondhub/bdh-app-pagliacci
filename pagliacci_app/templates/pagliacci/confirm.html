@@ -25,6 +25,9 @@
     <div class="pz-lines">
       <div class="pz-h">{% if q.pizzas %}{{ q.pizzas }} pizza{{ q.pizzas|pluralize }}{% else %}Your order{% endif %}</div>
       {% include "pagliacci/_lines.html" with lines=q.lines %}
+      {% if diet %}
+      <div class="pz-diet" id="pz-diet"><i class="fa-solid fa-triangle-exclamation"></i><div><b>Diet &amp; allergies</b>{% for d in diet %}<span>{{ d }}</span>{% endfor %}<small>{{ allergen_note }}</small></div></div>
+      {% endif %}
     </div>
     <aside class="pz-side">
       <div class="pz-row"><div><div class="pz-k">{% if q.delivery %}Deliver to{% else %}Pick up from{% endif %}</div><div class="pz-v">{% if q.delivery %}{% if q.building.name %}{{ q.building.name }} &middot; {% endif %}{{ q.building.label }}{% else %}Your Pagliacci store{% endif %}</div></div></div>

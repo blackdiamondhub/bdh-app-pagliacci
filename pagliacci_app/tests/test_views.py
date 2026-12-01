@@ -10,7 +10,7 @@ from django.test import Client, TransactionTestCase
 from django.urls import reverse
 from pagliacci.models import PendingOrder
 
-from pagliacci_app import assistant
+from pagliacci_app import assistant, service
 
 from .fakes import CAESAR, EXTRA_PEPPERONI, MARGHERITA, MUSHROOMS
 from .test_assistant import BrokerMixin, plain, run
@@ -185,6 +185,20 @@ class ConfirmPageTests(BrokerMixin, TransactionTestCase):
         for text in ("Hold to confirm", "Cancel", "Margherita", "Extra Pepperoni", "mushrooms", "6:30 PM",
                      f"${q['total']:.2f}", "20%", "4242"):
             self.assertContains(view, text)
+        self.assert_nothing_ordered()
+
+    def test_repeats_the_diet_notes_from_the_readback(self):
+        token = self.voice_quote()
+        self.assertNotContains(self.client.get(reverse("pagliacci_confirm", args=[token])), "pz-diet")
+        assistant.run_tool(assistant.QUOTE_ORDER, {"time": "6:30 pm"}, mode=OWNER,
+                           prefs=[{"text": "Nut allergy (Ana)", "kind": "diet"},
+                                  {"text": "No olives", "kind": "likes"}])
+        token = service.state().get(assistant.QUOTE_KEY)["token"]
+        view = self.client.get(reverse("pagliacci_confirm", args=[token]))
+        self.assertContains(view, 'id="pz-diet"')
+        self.assertContains(view, "Nut allergy (Ana)")
+        self.assertContains(view, "free of allergens")
+        self.assertNotContains(view, "No olives")
         self.assert_nothing_ordered()
 
     def test_stale_link_says_nothing_was_ordered(self):
