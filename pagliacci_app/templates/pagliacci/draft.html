@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Your Pagliacci order so far{% endblock %}
+{% block body_class %}pz-page{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'pagliacci/pagliacci.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pz-app pz-confirm pz-draft" id="pz-draft">
+  <header class="pz-top">
+    <div class="pz-logo"><b>&#9679;</b> Pagliacci</div>
+    <div class="pz-sp"></div>
+    <div class="pz-pill"><i class="fa-solid fa-microphone"></i>Your voice order</div>
+  </header>
+  {% if problem %}
+  <div class="pz-empty" id="pz-draft-problem"><i class="fa-solid fa-circle-info"></i>{{ problem }}</div>
+  {% elif not lines %}
+  <div class="pz-empty" id="pz-draft-empty"><i class="fa-solid fa-pizza-slice"></i>Nothing in the order yet.<br>Tell the assistant what you'd like.</div>
+  {% else %}
+  <div class="pz-co" id="pz-draft-body">
+    <div class="pz-lines">
+      <div class="pz-h">{% if pizzas %}{{ pizzas }} pizza{{ pizzas|pluralize }}{% else %}Your order{% endif %} so far</div>
+      {% include "pagliacci/_lines.html" with lines=lines %}
+    </div>
+    <aside class="pz-side">
+      <div class="pz-next" id="pz-next">
+        <i class="fa-solid fa-microphone"></i>
+        <b>Say &ldquo;that's it&rdquo; to price it</b>
+        <span>Or add, change or remove something. Nothing is ordered yet: you'll see the total first.</span>
+      </div>
+    </aside>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}

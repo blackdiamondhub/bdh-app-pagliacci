@@ -6,7 +6,8 @@ The flow the tool descriptions steer the assistant through:
    so it can offer "same as last time?" or a seasonal pie.
 2. ``add_to_order`` (and ``remove_from_order`` / ``reorder_last``) build a
    draft order kept in app state. Naming a pie without details applies his
-   usual size and tweaks for it.
+   usual size and tweaks for it. Each of them, and ``show_order``, pops the
+   draft page (``/draft/``, no prices, nothing to tap) up on the screen.
 3. ``quote_order`` needs a time (ASAP or a slot; never assumed) and returns
    a read-back plus a ``quote_token``.
 4. The quote is also a confirm page (``/confirm/<quote_token>/``), returned as
@@ -172,6 +173,21 @@ def _order_state(menu, lines):
     return {"order": [f"{i}. {cartlib.describe(menu, ln)['text']}" for i, ln in enumerate(lines, 1)]}
 
 
+SCREEN = "The draft is on the screen only if 'shown' is true; otherwise don't say it's on the screen."
+
+
+def draft_path():
+    """The draft page's path in the app, for ``ToolResult(show=)``. The query changes with every
+    edit so a draft popup that's already up loads the new one."""
+    at = (service.state().get(DRAFT_KEY) or {}).get("at") or 0
+    return f"{reverse('pagliacci_draft')}?v={int(at * 1000)}"
+
+
+def _on_screen(answer):
+    """Answer a draft tool and pop the draft up on the screen the conversation is at."""
+    return ToolResult({**answer, "screen": SCREEN}, show=draft_path())
+
+
 # --- runners ---------------------------------------------------------------------
 
 
@@ -297,7 +313,7 @@ def _add_to_order(args, mode):
         out["applied"] = "; ".join(notes) + ". Mention this in the readback."
     if cartlib.tab_of(cat) == "beer-wine":
         out["note"] = "Alcohol: someone 21+ with ID must take the delivery."
-    return out
+    return _on_screen(out)
 
 
 def _remove_from_order(args, mode):
@@ -305,13 +321,13 @@ def _remove_from_order(args, mode):
     lines = _draft()
     if args.get("all"):
         _save([])
-        return {"order": [], "note": "Emptied the draft order."}
+        return _on_screen({"order": [], "note": "Emptied the draft order."})
     n = args.get("line")
     if not n or not 1 <= n <= len(lines):
         raise ToolError("Say which line to remove (see show_order), or all.")
     gone = lines.pop(n - 1)
     _save(lines)
-    return {"removed": cartlib.describe(menu, gone)["text"], **_order_state(menu, lines)}
+    return _on_screen({"removed": cartlib.describe(menu, gone)["text"], **_order_state(menu, lines)})
 
 
 def _reorder_last(args, mode):
@@ -324,11 +340,11 @@ def _reorder_last(args, mode):
     out = {"from": last["label"], **_order_state(menu, lines)}
     if not last["complete"]:
         out["note"] = "Part of the last order is no longer on the menu and was left out; say so."
-    return out
+    return _on_screen(out)
 
 
 def _show_order(args, mode):
-    return _order_state(service.menu(), _draft())
+    return _on_screen(_order_state(service.menu(), _draft()))
 
 
 def _list_times(args, mode):
