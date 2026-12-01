@@ -62,10 +62,10 @@ def _p(description):
 
 def tools(mode=None):
     return [
-        Tool(ORDER_CONTEXT, "Pagliacci pizza: what we usually order",
-             "Call FIRST when someone wants to order pizza from Pagliacci, or just says 'order a pizza'. "
-             "Returns their last order, favourites, usual tweaks/size and seasonal pies. Open with: 'Same as "
-             "last time - <describe it>? Or try a seasonal pie like <X>?' Offer, don't assume; orders vary.",
+        Tool(ORDER_CONTEXT, "Pagliacci Pizza: start an order",
+             "Pagliacci Pizza delivery and pickup. Call first when starting a Pagliacci order. Returns their "
+             "last order, favourites, usual tweaks/size and seasonal pies. Open with: 'Same as last time - "
+             "<describe it>? Or try a seasonal pie like <X>?' Offer, don't assume; orders vary.",
              modes=MODES, readonly=True),
         Tool(SEARCH_MENU, "Search the Pagliacci menu",
              "Find pizzas, salads, sides, desserts or drinks on the Pagliacci menu by name, topping or kind "
