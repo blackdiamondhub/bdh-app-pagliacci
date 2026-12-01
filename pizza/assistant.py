@@ -148,7 +148,7 @@ def run_tool(tool_id, args, mode=None):
         raise ToolError(str(e)) from e
     except PagliacciError as e:
         log.warning("Pagliacci tool %s failed: %s", tool_id, e)
-        raise ToolError("Pagliacci isn't answering right now. Try again in a minute.") from e
+        raise ToolError(service.explain(e)) from e
 
 
 # --- draft --------------------------------------------------------------------

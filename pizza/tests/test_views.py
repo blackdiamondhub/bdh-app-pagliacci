@@ -90,6 +90,20 @@ class ApiTests(BrokerMixin, TransactionTestCase):
         self.assertEqual(sorted(r["sizes"]), ["1", "2", "3"])
         self.assertEqual(r["price"], r["sizes"]["3"])
 
+    def test_pagliacci_refusing_a_line_says_why(self):
+        from pagliacci.exceptions import PagliacciError
+
+        refused = PagliacciError('POST /api/OrderPrice -> HTTP 400: [{"Message":"Pepperoni cannot be removed from '
+                                 'this line."},{"Message":"Pepperoni cannot be removed from this line."},{"Mess')
+        with patch("pizza.service.price_order", side_effect=refused):
+            r = self.post("pizza_price", {"line": HALF})
+        self.assertEqual(r.status_code, 400)
+        self.assertEqual(r.json()["error"], "Pagliacci says: Pepperoni cannot be removed from this line.")
+        with patch("pizza.service.price_order", side_effect=PagliacciError("POST /api/OrderPrice -> HTTP 503: x")):
+            r = self.post("pizza_price", {"line": HALF})
+        self.assertEqual(r.status_code, 502)
+        self.assertIn("isn't answering", r.json()["error"])
+
     def test_quote_defaults_and_no_fingerprint(self):
         q = self.quote()
         self.assertNotIn("fingerprint", q)

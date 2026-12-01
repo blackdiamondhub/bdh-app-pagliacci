@@ -129,9 +129,9 @@
     const veg = it.vegan ? '<span class="pz-veg">VEGAN</span>' : it.veg ? '<span class="pz-veg">VEG</span>' : "";
     const img = it.img || it.thumb;
     const pic = img ? `<img src="${esc(img)}" alt="" loading="lazy">` : '<div class="pz-noimg"></div>';
-    const from = it.from != null ? `<b>${it.sizes.length > 1 ? "from " : ""}${money(it.from)}</b>` : "";
-    const desc = [esc(it.desc), from].filter(Boolean).join(" · ");
-    return `<button type="button" class="pz-it" data-cat="${it.cat}" data-id="${it.id}">${badge}${veg}${pic}<div class="n">${esc(it.name)}</div><div class="d">${desc}</div></button>`;
+    const from = it.from != null ? `<div class="p">${it.sizes.length > 1 ? "from " : ""}${money(it.from)}</div>` : "";
+    const desc = it.desc ? `<div class="d">${esc(it.desc)}</div>` : "";
+    return `<button type="button" class="pz-it" data-cat="${it.cat}" data-id="${it.id}">${badge}${veg}${pic}<div class="n">${esc(it.name)}</div>${desc}${from}</button>`;
   }
 
   function renderGrid() {
