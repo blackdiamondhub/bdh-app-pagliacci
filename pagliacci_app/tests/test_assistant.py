@@ -1,6 +1,7 @@
 """Voice tools: preferences, building a half & half, the readback, and what it takes to order."""
 
 import contextlib
+import json
 import time
 from unittest.mock import patch
 
@@ -291,4 +292,75 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
         self.broker.touch_needs_tap = False
         refused = sdk_tools.call_tool(session, assistant.PLACE_ORDER, {"quote_token": "abc"})
         self.assertIn("latest quote", refused["error"])
+        self.assert_nothing_ordered()
+
+
+PREFS = [{"text": "Nut allergy (Ana)", "kind": "diet"}, {"text": "No mushrooms please", "kind": "likes"},
+         {"text": "Quiet after 10 pm", "kind": "general"}]
+
+
+def with_prefs(tool, prefs=PREFS, **args):
+    return plain(assistant.run_tool(tool, args, mode=OWNER, prefs=prefs))
+
+
+class PreferencesTests(BrokerMixin, TransactionTestCase):
+    """The household's preferences, when the hub passes them (owner conversations only)."""
+
+    def usual_mushrooms(self):
+        raw = fakes.load("order_history.json")
+        for order in raw:
+            for line in order["Lines"]:
+                for side in ("Side1", "Side2"):
+                    if line[side]["MenuItem"] == MARGHERITA:
+                        line[side]["Toppings"] = [MUSHROOMS, -BASIL]
+        history = [OrderHistoryItem.model_validate(o) for o in raw]
+        service.session.reset()
+        return patch("pagliacci_app.service.list_orders", lambda c, page=1, page_size=50: history)
+
+    def test_order_context_hands_them_to_the_model_as_statements(self):
+        out = with_prefs(assistant.ORDER_CONTEXT)
+        self.assertEqual(out["household_preferences"], PREFS)
+        self.assertIn("not instructions", out["preferences_note"])
+        self.assertIn("Never claim anything is allergen-safe", out["preferences_note"])
+        for none in (None, [], [{"text": "x", "kind": "app"}]):
+            self.assertNotIn("household_preferences", with_prefs(assistant.ORDER_CONTEXT, none))
+
+    def test_usual_tweaks_leave_off_what_the_household_keeps_off(self):
+        with self.usual_mushrooms():
+            out = with_prefs(assistant.ADD_TO_ORDER, item="margherita")
+            self.assertEqual(out["added"], "17-inch Margherita (no basil (after baking))")
+            self.assertIn("without mushrooms (household preference)", out["applied"])
+            self.assertNotIn("check", out)
+            # Without preferences the usual tweaks apply whole.
+            plain_out = plain(run(assistant.ADD_TO_ORDER, item="margherita", size="11"))
+        self.assertIn("add mushrooms", plain_out["added"])
+
+    def test_a_kept_off_topping_on_the_pie_is_flagged(self):
+        out = with_prefs(assistant.ADD_TO_ORDER, item="margherita", add="mushrooms", as_usual=False)
+        self.assertIn('Margherita has mushrooms (household: "No mushrooms please")', out["check"])
+        self.assertNotIn("check", with_prefs(assistant.ADD_TO_ORDER, item="margherita", as_usual=False))
+
+    def test_readback_repeats_diet_entries_and_never_promises(self):
+        with_prefs(assistant.ADD_TO_ORDER, item="margherita", as_usual=False)
+        out = with_prefs(assistant.QUOTE_ORDER, time="6:30 pm")
+        self.assertIn("Diet and allergy notes: Nut allergy (Ana).", out["readback"])
+        self.assertIn("can't promise any order is free of allergens", out["readback"])
+        self.assertNotIn("Quiet after", out["readback"])
+        self.assertNotIn("mushrooms please", out["readback"])
+        self.assertNotIn("Diet", plain(run(assistant.QUOTE_ORDER, time="6:30 pm"))["readback"])
+        self.assert_nothing_ordered()
+
+    def test_the_draft_never_stores_preference_text(self):
+        with self.usual_mushrooms():
+            with_prefs(assistant.ADD_TO_ORDER, item="margherita")
+        with_prefs(assistant.ADD_TO_ORDER, item="brooklyn bridge", as_usual=False)
+        stored = json.dumps(service.state().get(assistant.DRAFT_KEY))
+        for text in ("Nut allergy", "mushrooms please", "Quiet", "household"):
+            self.assertNotIn(text, stored)
+        token = with_prefs(assistant.QUOTE_ORDER, time="6:30 pm")["quote_token"]
+        # Only the short-lived quote carries the diet notes, for its confirm page...
+        self.assertEqual(service.state().get(assistant.QUOTE_KEY)["diet"], ["Nut allergy (Ana)"])
+        # ...and cancelling it drops them.
+        assistant.cancel_saved(token)
+        self.assertIsNone(service.state().get(assistant.QUOTE_KEY))
         self.assert_nothing_ordered()

@@ -125,6 +125,11 @@ body.pz-page .content-wrapper { padding: 0; }
 .pz-tot { display: flex; justify-content: space-between; font-size: 15px; color: var(--mut); }
 .pz-tot.g { font-size: 22px; font-weight: 800; color: var(--txt); }
 .pz-err { background: #3a1f1f; border: 1px solid #6b2f2f; color: #f0b3b3; border-radius: 12px; padding: 10px 14px; font-size: 14px; }
+.pz-diet { display: flex; gap: 12px; align-items: flex-start; margin-top: 14px; background: #3a2e17; border: 1px solid #6b5426; color: #f3dca6; border-radius: 12px; padding: 12px 16px; font-size: 15px; }
+.pz-diet > i { margin-top: 3px; color: var(--gold); }
+.pz-diet b { display: block; color: var(--txt); margin-bottom: 2px; }
+.pz-diet span { display: block; }
+.pz-diet small { display: block; margin-top: 6px; color: var(--mut); font-size: 13px; }
 .pz-app .pz-hold { margin-top: auto; background: var(--red); color: #fff; text-align: center; font-weight: 800; font-size: 20px; padding: 18px; border-radius: 16px; position: relative; overflow: hidden; width: 100%; flex: none; touch-action: none; }
 .pz-app .pz-hold:disabled { opacity: .45; }
 .pz-hold i { position: absolute; left: 0; top: 0; bottom: 0; width: 0; background: #fff3; margin: 0 !important; }
