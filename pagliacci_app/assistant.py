@@ -62,10 +62,10 @@ def _p(description):
 
 def tools(mode=None):
     return [
-        Tool(ORDER_CONTEXT, "Pagliacci: what we usually order",
-             "Call FIRST whenever someone wants Pagliacci pizza. Returns their last order, favourites, usual "
-             "tweaks/size and this season's pies. Open with: 'Same as last time - <describe it>? Or try a "
-             "seasonal pie like <X>?' Offer, don't assume; they don't always order the same thing.",
+        Tool(ORDER_CONTEXT, "Pagliacci Pizza: start an order",
+             "Pagliacci Pizza delivery and pickup. Call first when starting a Pagliacci order. Returns their "
+             "last order, favourites, usual tweaks/size and seasonal pies. Open with: 'Same as last time - "
+             "<describe it>? Or try a seasonal pie like <X>?' Offer, don't assume; orders vary.",
              modes=MODES, readonly=True),
         Tool(SEARCH_MENU, "Search the Pagliacci menu",
              "Find pizzas, salads, sides, desserts or drinks on the Pagliacci menu by name, topping or kind "
@@ -367,8 +367,8 @@ def readback(q):
 
 def confirm_path(token):
     """The confirm page's path in the app, as ``ToolResult(show=)`` takes it (the hub serves it
-    from ``/apps/pizza/_bare<path>``)."""
-    return reverse("pizza_confirm", args=[token])
+    from ``/apps/pagliacci/_bare<path>``)."""
+    return reverse("pagliacci_confirm", args=[token])
 
 
 def _quote_order(args, mode):

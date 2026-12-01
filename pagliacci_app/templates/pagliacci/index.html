@@ -5,14 +5,14 @@
 {% block body_class %}pz-page{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'pizza/pizza.css' %}">
+<link rel="stylesheet" href="{% static 'pagliacci/pagliacci.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="pz-app" id="pz"
-     data-menu-url="{% url 'pizza_menu' %}" data-price-url="{% url 'pizza_price' %}"
-     data-quote-url="{% url 'pizza_quote' %}" data-slots-url="{% url 'pizza_slots' %}"
-     data-place-url="{% url 'pizza_place' %}" data-token-url="{% url 'pizza_token' %}">
+     data-menu-url="{% url 'pagliacci_menu' %}" data-price-url="{% url 'pagliacci_price' %}"
+     data-quote-url="{% url 'pagliacci_quote' %}" data-slots-url="{% url 'pagliacci_slots' %}"
+     data-place-url="{% url 'pagliacci_place' %}" data-token-url="{% url 'pagliacci_token' %}">
   {% csrf_token %}
   <header class="pz-top">
     <div class="pz-logo"><b>&#9679;</b> Pagliacci</div>
@@ -77,5 +77,5 @@
   <div class="pz-sheet" id="pz-sheet" hidden><div class="pz-sheet-in" id="pz-sheet-in"></div></div>
   <div class="pz-toast" id="pz-toast" hidden></div>
 </div>
-<script src="{% static 'pizza/pizza.js' %}"></script>
+<script src="{% static 'pagliacci/pagliacci.js' %}"></script>
 {% endblock %}

@@ -108,27 +108,27 @@ class FakeClient:
 @contextlib.contextmanager
 def fake_pagliacci(broker=None, *, now=NOW, configured=True):
     """Patch every Pagliacci call the app makes. Yields the submit mocks."""
-    from pizza import service
+    from pagliacci_app import service
 
     if broker is not None and configured:
-        broker.settings[("pizza", "email")] = "family@example.com"
-        broker.secrets[("pizza", "password")] = "not-a-real-password"
+        broker.settings[("pagliacci", "email")] = "family@example.com"
+        broker.secrets[("pagliacci", "password")] = "not-a-real-password"
     service.session.reset()
     submit = MagicMock(return_value=OrderSubmitResponse(OrderID=777001, NightlyID=42,
                                                         PromiseTime="2026-05-20T17:15:00"))
     mocks = {"submit": submit, "verify": MagicMock(return_value=None), "pending": MagicMock(return_value=[])}
     with contextlib.ExitStack() as stack:
         for target, value in (
-            ("pizza.service.Client.login", MagicMock(side_effect=lambda *a, **k: FakeClient())),
-            ("pizza.service.get_menu", lambda c, store_id=None: menu()),
-            ("pizza.service.list_buildings", lambda c: buildings()),
-            ("pizza.service.list_stored_credits", lambda c: cards()),
-            ("pizza.service.list_orders", lambda c, page=1, page_size=50: orders()),
-            ("pizza.service.get_customer_profile",
+            ("pagliacci_app.service.Client.login", MagicMock(side_effect=lambda *a, **k: FakeClient())),
+            ("pagliacci_app.service.get_menu", lambda c, store_id=None: menu()),
+            ("pagliacci_app.service.list_buildings", lambda c: buildings()),
+            ("pagliacci_app.service.list_stored_credits", lambda c: cards()),
+            ("pagliacci_app.service.list_orders", lambda c, page=1, page_size=50: orders()),
+            ("pagliacci_app.service.get_customer_profile",
              lambda c: CustomerProfile(ID=1, Phone="(206) 555-0100", Email="family@example.com")),
-            ("pizza.service.list_open_slots", open_slots),
-            ("pizza.service.price_order", price_order),
-            ("pizza.service.local_now", lambda: now),
+            ("pagliacci_app.service.list_open_slots", open_slots),
+            ("pagliacci_app.service.price_order", price_order),
+            ("pagliacci_app.service.local_now", lambda: now),
             ("pagliacci.submit.verify_order", mocks["verify"]),
             ("pagliacci.submit.list_pending_orders", mocks["pending"]),
             ("pagliacci.submit.submit_order", submit),

@@ -1,22 +1,22 @@
 from bdh_sdk import PluginSpec, Setting, Tile
 from bdh_sdk.plugins import BOOL, INT, LIFECYCLE_ON_DEMAND, NETWORK_OUTBOUND, SECRET
 
-APP_ID = "pizza"
+APP_ID = "pagliacci"
 DEFAULT_TIP = 20
 
 spec = PluginSpec(
-    id="pizza",  # the catalog reads the id from the source, so it must be a literal
-    app="pizza",
-    urls="pizza.urls",
+    id="pagliacci",  # the catalog reads the id from the source, so it must be a literal
+    app="pagliacci_app",
+    urls="pagliacci_app.urls",
     # Ordering by voice: look up the menu and past orders, build a cart, quote
     # it with a read-back, and place it only with the read-back's token.
-    tools="pizza.assistant.tools",
-    run_tool="pizza.assistant.run_tool",
+    tools="pagliacci_app.assistant.tools",
+    run_tool="pagliacci_app.assistant.run_tool",
     tiles=(
         Tile(
             title="Pagliacci",
-            url_name="pizza",
-            icon="pizza/hub/icon.svg",
+            url_name="pagliacci",
+            icon="pagliacci/hub/icon.svg",
             section="lodge",
             subtitle="Order pizza",
             order=60,

@@ -10,5 +10,6 @@ jobs:
   hub:
     uses: blackdiamondhub/bdh-sdk/.github/workflows/app-ci.yml@v0
     with:
-      app_id: pizza
+      app_id: pagliacci
+      package: pagliacci_app
       selenium: true

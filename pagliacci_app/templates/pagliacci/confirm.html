@@ -5,12 +5,12 @@
 {% block body_class %}pz-page{% endblock %}
 
 {% block extra_head %}
-<link rel="stylesheet" href="{% static 'pizza/pizza.css' %}">
+<link rel="stylesheet" href="{% static 'pagliacci/pagliacci.css' %}">
 {% endblock %}
 
 {% block content %}
 <div class="pz-app pz-confirm" id="pz-confirm"
-     data-place-url="{% url 'pizza_confirm_place' token %}" data-home-url="{% url 'pizza' %}" data-token-url="{% url 'pizza_token' %}"
+     data-place-url="{% url 'pagliacci_confirm_place' token %}" data-home-url="{% url 'pagliacci' %}" data-token-url="{% url 'pagliacci_token' %}"
      data-pin="{{ pin_required|yesno:'1,' }}" data-delivery="{% if q.delivery %}1{% endif %}">
   {% csrf_token %}
   <header class="pz-top">
@@ -64,5 +64,5 @@
   {% endif %}
   <div class="pz-sheet" id="pz-sheet" hidden><div class="pz-sheet-in" id="pz-sheet-in"></div></div>
 </div>
-<script src="{% static 'pizza/confirm.js' %}"></script>
+<script src="{% static 'pagliacci/confirm.js' %}"></script>
 {% endblock %}
