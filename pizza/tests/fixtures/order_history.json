@@ -1,0 +1,935 @@
+[
+  {
+    "Item": 1,
+    "ID": 40000001,
+    "Nightly": 197,
+    "OrderDate": "2026-05-01T17:00:00",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": true,
+    "Summary": [
+      "1 Pizza",
+      "1 Caesar"
+    ],
+    "Price": 57.89,
+    "GiftValue": false,
+    "RewardPoints": 262,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Side2": {
+          "MenuItem": 70,
+          "Toppings": [],
+          "Name": "Extra Pepperoni"
+        },
+        "Price": 31.49,
+        "ExtPrice": 31.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 345,
+        "CatName": "Caesar Salad",
+        "Size": 702,
+        "SizeName": "Large",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6660,
+          "Toppings": [],
+          "Name": "Caesar Salad"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 13.99,
+        "ExtPrice": 13.99,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_salad_large.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_salad_large.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  },
+  {
+    "Item": 2,
+    "ID": 41167647,
+    "Nightly": 248,
+    "OrderDate": "2026-04-24T17:15:00",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": true,
+    "Summary": [
+      "2 Pizzas",
+      "1 Caesar"
+    ],
+    "Price": 106.1,
+    "GiftValue": false,
+    "RewardPoints": 480,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 2862,
+          "Toppings": [],
+          "Name": "BBQ Chicken Primo"
+        },
+        "Side2": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Price": 34.24,
+        "ExtPrice": 34.24,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 70,
+          "Toppings": [
+            126,
+            162
+          ],
+          "Name": "Extra Pepperoni",
+          "Description": "Canadian Bacon, Kalamata Olives"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 39.49,
+        "ExtPrice": 39.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 345,
+        "CatName": "Caesar Salad",
+        "Size": 703,
+        "SizeName": "Party",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6660,
+          "Toppings": [],
+          "Name": "Caesar Salad"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 23.99,
+        "ExtPrice": 23.99,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_salad_party.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_salad_party.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  },
+  {
+    "Item": 3,
+    "ID": 40713778,
+    "Nightly": 245,
+    "OrderDate": "2026-02-06T17:30:00",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": false,
+    "Summary": [
+      "2 Pizzas",
+      "1 Caesar"
+    ],
+    "Price": 109.16,
+    "GiftValue": false,
+    "RewardPoints": 494,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Side2": {
+          "MenuItem": 112,
+          "Toppings": [],
+          "Name": "Fresh Veggie"
+        },
+        "Price": 32.49,
+        "ExtPrice": 32.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 70,
+          "Toppings": [
+            133
+          ],
+          "Name": "Extra Pepperoni",
+          "Description": "Olives"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 35.49,
+        "ExtPrice": 35.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 345,
+        "CatName": "Caesar Salad",
+        "Size": 703,
+        "SizeName": "Party",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6660,
+          "Toppings": [],
+          "Name": "Caesar Salad"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 23.99,
+        "ExtPrice": 23.99,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_salad_party.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_salad_party.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  },
+  {
+    "Item": 4,
+    "ID": 40672446,
+    "Nightly": 254,
+    "OrderDate": "2026-01-30T17:30:00",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": false,
+    "Summary": [
+      "2 Pizzas",
+      "1 Caesar"
+    ],
+    "Price": 79.27,
+    "GiftValue": false,
+    "RewardPoints": 359,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 2,
+        "SizeName": "13\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Side2": {
+          "MenuItem": 70,
+          "Toppings": [],
+          "Name": "Extra Pepperoni"
+        },
+        "Price": 26.99,
+        "ExtPrice": 26.99,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_8slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_8slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 2,
+        "SizeName": "13\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 3263,
+          "Toppings": [
+            -132,
+            745
+          ],
+          "Name": "Parma Primo",
+          "Description": "Chicken, Remove Mushrooms"
+        },
+        "Side2": {
+          "MenuItem": 6516,
+          "Toppings": [],
+          "Name": "12th Fan Primo"
+        },
+        "Price": 33.74,
+        "ExtPrice": 33.74,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_8slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_8slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 345,
+        "CatName": "Caesar Salad",
+        "Size": 702,
+        "SizeName": "Large",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6660,
+          "Toppings": [],
+          "Name": "Caesar Salad"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 13.99,
+        "ExtPrice": 13.99,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_salad_large.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_salad_large.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  },
+  {
+    "Item": 5,
+    "ID": 40629028,
+    "Nightly": 227,
+    "OrderDate": "2026-01-23T17:15:00",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": false,
+    "Summary": [
+      "1 Pizza",
+      "1 Caesar"
+    ],
+    "Price": 60.09,
+    "GiftValue": false,
+    "RewardPoints": 272,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 70,
+          "Toppings": [
+            745
+          ],
+          "Name": "Extra Pepperoni",
+          "Description": "Chicken"
+        },
+        "Side2": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Price": 33.49,
+        "ExtPrice": 33.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 345,
+        "CatName": "Caesar Salad",
+        "Size": 702,
+        "SizeName": "Large",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6660,
+          "Toppings": [],
+          "Name": "Caesar Salad"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 13.99,
+        "ExtPrice": 13.99,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Salad/Salad - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_salad_large.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_salad_large.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  },
+  {
+    "Item": 6,
+    "ID": 40544387,
+    "Nightly": 209,
+    "OrderDate": "2026-01-09T17:15:00",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": false,
+    "Summary": [
+      "2 Pizzas"
+    ],
+    "Price": 75.81,
+    "GiftValue": false,
+    "RewardPoints": 343,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 2,
+        "SizeName": "13\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 121,
+          "Toppings": [],
+          "Name": "Verde Primo"
+        },
+        "Side2": {
+          "MenuItem": 112,
+          "Toppings": [],
+          "Name": "Fresh Veggie"
+        },
+        "Price": 30.24,
+        "ExtPrice": 30.24,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_8slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_8slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 70,
+          "Toppings": [],
+          "Name": "Extra Pepperoni"
+        },
+        "Side2": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Price": 31.49,
+        "ExtPrice": 31.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  },
+  {
+    "Item": 7,
+    "ID": 40437238,
+    "Nightly": 237,
+    "OrderDate": "2025-12-19T18:15:00",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": false,
+    "Summary": [
+      "3 Pizzas"
+    ],
+    "Price": 81.64,
+    "GiftValue": false,
+    "RewardPoints": 370,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 70,
+          "Toppings": [],
+          "Name": "Extra Pepperoni"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 31.49,
+        "ExtPrice": 31.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 2,
+        "SizeName": "13\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 26.99,
+        "ExtPrice": 26.99,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_8slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_8slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 70,
+          "Toppings": [],
+          "Name": "Extra Pepperoni"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 31.49,
+        "ExtPrice": 31.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  },
+  {
+    "Item": 8,
+    "ID": 40392874,
+    "Nightly": 223,
+    "OrderDate": "2025-12-12T17:00:00",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": false,
+    "Summary": [
+      "2 Pizzas"
+    ],
+    "Price": 72.16,
+    "GiftValue": false,
+    "RewardPoints": 327,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 70,
+          "Toppings": [],
+          "Name": "Extra Pepperoni"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 31.49,
+        "ExtPrice": 31.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 2,
+        "SizeName": "13\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 26.99,
+        "ExtPrice": 26.99,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_8slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_8slice.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  },
+  {
+    "Item": 9,
+    "ID": 40340625,
+    "Nightly": 208,
+    "OrderDate": "2025-12-03T17:30:00",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": false,
+    "Summary": [
+      "2 Pizzas"
+    ],
+    "Price": 67.75,
+    "GiftValue": false,
+    "RewardPoints": 307,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 70,
+          "Toppings": [],
+          "Name": "Extra Pepperoni"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 31.49,
+        "ExtPrice": 31.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      },
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 1,
+        "SizeName": "11\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Side2": {
+          "MenuItem": -1,
+          "Toppings": [],
+          "Name": ""
+        },
+        "Price": 22.99,
+        "ExtPrice": 22.99,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_8slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_8slice.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  },
+  {
+    "Item": 10,
+    "ID": 40201208,
+    "Nightly": 247,
+    "OrderDate": "2025-11-07T16:52:33",
+    "Store": 381,
+    "Delivery": true,
+    "DelType": "CAR",
+    "Status": 7,
+    "StatusCode": "Completed",
+    "Review": "Never",
+    "Comments": false,
+    "Summary": [
+      "1 Pizza"
+    ],
+    "Price": 42.42,
+    "GiftValue": false,
+    "RewardPoints": 192,
+    "TipTime": 0,
+    "Building": 100001,
+    "BuildingName": "Most Recent",
+    "ShareURL": "",
+    "Lines": [
+      {
+        "Qty": 1,
+        "Cat": 1,
+        "CatName": "Pizza",
+        "Size": 3,
+        "SizeName": "17\"",
+        "Availability": "Available",
+        "Globals": [],
+        "Modifiers": [],
+        "Side1": {
+          "MenuItem": 70,
+          "Toppings": [],
+          "Name": "Extra Pepperoni"
+        },
+        "Side2": {
+          "MenuItem": 6559,
+          "Toppings": [],
+          "Name": "Margherita"
+        },
+        "Price": 31.49,
+        "ExtPrice": 31.49,
+        "SizeGlyph": {
+          "Dark": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Dark.png",
+          "Light": "https://cdn.pagliacci.com/Images/Mobile/Sizes/Pizza/Pizza Whole 17 - Light.png",
+          "LightSmall": "https://cdn.pagliacci.com/Images/Mobile/Icons/Small/sm_pizza_12slice.svg",
+          "LightLarge": "https://cdn.pagliacci.com/Images/Mobile/Icons/Large/lg_pizza_12slice.svg"
+        }
+      }
+    ],
+    "Cloneable": true,
+    "Flights": []
+  }
+]

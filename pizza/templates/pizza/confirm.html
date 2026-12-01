@@ -1,0 +1,68 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Confirm your Pagliacci order{% endblock %}
+{% block body_class %}pz-page{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'pizza/pizza.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pz-app pz-confirm" id="pz-confirm"
+     data-place-url="{% url 'pizza_confirm_place' token %}" data-home-url="{% url 'pizza' %}" data-token-url="{% url 'pizza_token' %}"
+     data-pin="{{ pin_required|yesno:'1,' }}" data-delivery="{% if q.delivery %}1{% endif %}">
+  {% csrf_token %}
+  <header class="pz-top">
+    <div class="pz-logo"><b>&#9679;</b> Pagliacci</div>
+    <div class="pz-sp"></div>
+    <div class="pz-pill"><i class="fa-solid fa-microphone"></i>Your voice order</div>
+  </header>
+  {% if not q %}
+  <div class="pz-empty" id="pz-gone"><i class="fa-solid fa-circle-info"></i>{{ problem }}<br>Nothing was ordered.</div>
+  {% else %}
+  <div class="pz-co" id="pz-confirm-body">
+    <div class="pz-lines">
+      <div class="pz-h">{% if q.pizzas %}{{ q.pizzas }} pizza{{ q.pizzas|pluralize }}{% else %}Your order{% endif %}</div>
+      {% for d in q.lines %}
+      <div class="pz-ln">
+        {% if d.split %}
+        <div class="pz-mini"><div class="pz-half l"><img src="{{ d.halves.0.image|default:d.halves.0.photo }}" alt=""></div><div class="pz-half r"><img src="{{ d.halves.1.image|default:d.halves.1.photo }}" alt=""></div><div class="pz-cut"></div></div>
+        {% else %}
+        <div class="pz-mini{% if not d.pizza %} flat{% endif %}"><div class="pz-half"><img src="{{ d.halves.0.image|default:d.halves.0.photo }}" alt=""></div></div>
+        {% endif %}
+        <div class="t">
+          <b>{% if d.qty > 1 %}{{ d.qty }} &times; {% endif %}{% if d.split %}{{ d.size }} Half &amp; half{% else %}{% if d.size and d.size != "Each" %}{{ d.size }} {% endif %}{{ d.title }}{% endif %}</b>
+          {% if d.split %}
+          <div>&#9680; {{ d.halves.0.name }}{% if d.halves.0.changes %} &middot; {{ d.halves.0.changes }}{% endif %}</div>
+          <div>&#9681; {{ d.halves.1.name }}{% if d.halves.1.changes %} &middot; {{ d.halves.1.changes }}{% endif %}</div>
+          {% else %}
+          <div>{% if d.halves.0.changes %}{{ d.halves.0.changes }}{% elif d.pizza %}as is{% endif %}</div>
+          {% endif %}
+        </div>
+        <div class="p">${{ d.price|floatformat:2 }}</div>
+      </div>
+      {% endfor %}
+    </div>
+    <aside class="pz-side">
+      <div class="pz-row"><div><div class="pz-k">{% if q.delivery %}Deliver to{% else %}Pick up from{% endif %}</div><div class="pz-v">{% if q.delivery %}{% if q.building.name %}{{ q.building.name }} &middot; {% endif %}{{ q.building.label }}{% else %}Your Pagliacci store{% endif %}</div></div></div>
+      <div class="pz-row"><div><div class="pz-k">When</div><div class="pz-v" id="pz-when-v">{{ q.slot_label }}</div></div></div>
+      <div class="pz-row"><div><div class="pz-k">Pay with</div><div class="pz-v">{{ q.card.brand }} &bull;&bull;{{ q.card.last4 }}</div></div></div>
+      <div class="pz-totals">
+        <div class="pz-tot"><span>Subtotal</span><span>${{ q.subtotal|floatformat:2 }}</span></div>
+        {% if q.discount %}<div class="pz-tot"><span>Discount</span><span>-${{ q.discount|floatformat:2 }}</span></div>{% endif %}
+        <div class="pz-tot"><span>{% if q.delivery %}Delivery + tax{% else %}Tax{% endif %}</span><span>${{ q.fees|floatformat:2 }}</span></div>
+        <div class="pz-tot"><span>Tip ({{ q.tip_pct }}%)</span><span>${{ q.tip|floatformat:2 }}</span></div>
+        <div class="pz-tot g"><span>Total</span><span id="pz-total">${{ q.total|floatformat:2 }}</span></div>
+      </div>
+      <div class="pz-err" id="pz-cart-err" hidden></div>
+      <button type="button" class="pz-hold" id="pz-hold"><i id="pz-hold-fill"></i><span id="pz-hold-text">Hold to confirm</span><small>Charges {{ q.card.brand }} &bull;&bull;{{ q.card.last4 }} &middot; {{ q.slot_label }}</small></button>
+      <button type="button" class="pz-ghost" id="pz-cancel">Cancel</button>
+    </aside>
+  </div>
+  <div class="pz-empty" id="pz-result" hidden></div>
+  {% endif %}
+  <div class="pz-sheet" id="pz-sheet" hidden><div class="pz-sheet-in" id="pz-sheet-in"></div></div>
+</div>
+<script src="{% static 'pizza/confirm.js' %}"></script>
+{% endblock %}

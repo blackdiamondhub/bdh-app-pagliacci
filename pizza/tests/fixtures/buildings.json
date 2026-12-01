@@ -1,0 +1,36 @@
+[
+  {
+    "Building": 100001,
+    "Name": "Most Recent",
+    "Primary": true,
+    "Store": 381,
+    "DroneStore": -1,
+    "DroneLikely": false,
+    "Address": "123 Example St",
+    "Unit": "",
+    "City": "Mercer Island",
+    "State": "WA",
+    "Zip": "98040",
+    "Allow": true,
+    "Instructions": "Leave at door.",
+    "DroneInstructions": "",
+    "Extra": 0
+  },
+  {
+    "Building": 100002,
+    "Name": "work",
+    "Primary": false,
+    "Store": 381,
+    "DroneStore": -1,
+    "DroneLikely": false,
+    "Address": "456 Sample Ave",
+    "Unit": "Clubhouse",
+    "City": "Mercer Island",
+    "State": "WA",
+    "Zip": "98040",
+    "Allow": true,
+    "Instructions": "",
+    "DroneInstructions": "",
+    "Extra": 0
+  }
+]
