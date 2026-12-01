@@ -69,7 +69,7 @@ class ToolListTests(TransactionTestCase):
 
     def test_conversation_rules_are_in_the_descriptions(self):
         tools = {t.id: t.description for t in assistant.tools()}
-        self.assertIn("Call FIRST", tools[assistant.ORDER_CONTEXT])
+        self.assertIn("Call first when starting a Pagliacci order", tools[assistant.ORDER_CONTEXT])
         self.assertIn("Same as last time", tools[assistant.ORDER_CONTEXT])
         self.assertIn("never assume ASAP", tools[assistant.QUOTE_ORDER])
         self.assertIn("clearly said yes", tools[assistant.PLACE_ORDER])
