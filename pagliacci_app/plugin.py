@@ -1,5 +1,4 @@
 from bdh_sdk import PluginSpec, Setting, Tile
-from bdh_sdk.grants import PREFS_READ
 from bdh_sdk.plugins import BOOL, INT, LIFECYCLE_ON_DEMAND, NETWORK_OUTBOUND, SECRET
 
 APP_ID = "pagliacci"
@@ -39,7 +38,7 @@ spec = PluginSpec(
     # Reads its own settings and secrets, and the household's preferences ("no olives",
     # "nut allergy"), which the hub passes to its voice tools only in an owner
     # conversation while Preferences is on. Never stored: only the item changes are.
-    permissions=(PREFS_READ,),
+    permissions=("prefs.read",),
     # Talks to Pagliacci's ordering API and loads menu photos from its CDN.
     network=NETWORK_OUTBOUND,
     # Nothing runs in the background: menu, history and quotes are fetched
