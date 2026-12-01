@@ -1,0 +1,31 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "bdh-app-pagliacci"
+version = "0.1.0b1"
+description = "Black Diamond Hub app: order Pagliacci Pizza from the kitchen screen or by voice, half & half done right"
+readme = "README.md"
+license = { text = "MIT" }
+requires-python = ">=3.11"
+dependencies = [
+    "bdh-sdk>=0.53,<1",
+    "pagliacci @ https://github.com/sslivins/pagliacci-mcp/releases/download/v0.8.2/pagliacci-0.8.2-py3-none-any.whl#sha256=636cee40f752b50f56a2801f48638b3dbd277fb5522364b318084f682aa71c78",
+]
+
+[project.urls]
+Source = "https://github.com/blackdiamondhub/bdh-app-pagliacci"
+
+[project.entry-points."blackdiamondhub.plugins"]
+pizza = "pizza.plugin:spec"
+
+[tool.setuptools.packages.find]
+include = ["pizza", "pizza.*"]
+
+[tool.setuptools.package-data]
+pizza = [
+    "templates/**/*",
+    "static/**/*",
+    "tests/fixtures/*.json",
+]

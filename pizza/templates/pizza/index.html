@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+{% load static %}
+
+{% block title %}Pagliacci{% endblock %}
+{% block body_class %}pz-page{% endblock %}
+
+{% block extra_head %}
+<link rel="stylesheet" href="{% static 'pizza/pizza.css' %}">
+{% endblock %}
+
+{% block content %}
+<div class="pz-app" id="pz"
+     data-menu-url="{% url 'pizza_menu' %}" data-price-url="{% url 'pizza_price' %}"
+     data-quote-url="{% url 'pizza_quote' %}" data-slots-url="{% url 'pizza_slots' %}"
+     data-place-url="{% url 'pizza_place' %}" data-token-url="{% url 'pizza_token' %}">
+  {% csrf_token %}
+  <header class="pz-top">
+    <div class="pz-logo"><b>&#9679;</b> Pagliacci</div>
+    <button class="pz-pill" id="pz-how" type="button"><i class="fa-solid fa-car-side"></i><span id="pz-how-text">Delivery</span></button>
+    <div class="pz-sp"></div>
+    <button class="pz-pill" id="pz-voice" type="button"><i class="fa-solid fa-microphone"></i>Order by voice</button>
+    <button class="pz-cartbtn" id="pz-cartbtn" type="button"><i class="fa-solid fa-cart-shopping"></i><span id="pz-cart-text">Cart</span></button>
+  </header>
+
+  <section class="pz-view" id="pz-menu">
+    <nav class="pz-tabs" id="pz-tabs"></nav>
+    <div class="pz-scroll" id="pz-grid"><div class="pz-loading">Loading the menu&hellip;</div></div>
+  </section>
+
+  <section class="pz-view" id="pz-builder" hidden>
+    <div class="pz-split">
+      <div class="pz-left">
+        <div class="pz-seg" id="pz-mode">
+          <button type="button" data-mode="whole">Whole</button>
+          <button type="button" data-mode="half">&#9680; Half &amp; half</button>
+        </div>
+        <div class="pz-pie" id="pz-pie"></div>
+        <div class="pz-tools" id="pz-pie-tools">
+          <button type="button" class="pz-ghost" id="pz-swap"><i class="fa-solid fa-right-left"></i>Swap</button>
+          <button type="button" class="pz-ghost" id="pz-copy"><i class="fa-regular fa-copy"></i><span id="pz-copy-text">Copy left to right</span></button>
+        </div>
+        <div class="pz-sizes" id="pz-sizes"></div>
+      </div>
+      <div class="pz-right" id="pz-right"></div>
+    </div>
+    <footer class="pz-foot">
+      <button type="button" class="pz-ghost" id="pz-back"><i class="fa-solid fa-chevron-left"></i>Menu</button>
+      <div class="pz-sum" id="pz-sum"></div>
+      <div class="pz-qty"><button type="button" data-q="-1">&minus;</button><span id="pz-qty">1</span><button type="button" data-q="1">+</button></div>
+      <button type="button" class="pz-big" id="pz-add">Add</button>
+    </footer>
+  </section>
+
+  <section class="pz-view" id="pz-cart" hidden>
+    <div class="pz-co">
+      <div class="pz-lines">
+        <div class="pz-h"><button type="button" class="pz-ghost pz-sm" id="pz-cart-back"><i class="fa-solid fa-chevron-left"></i>Menu</button>Your order</div>
+        <div id="pz-lines"></div>
+        <div class="pz-voicebox"><i class="fa-solid fa-microphone"></i> Voice works too: <b>"Order a large half Brooklyn Bridge, half Margherita with mushrooms, delivered at 6:30."</b> The assistant reads back the order and total, and only places it after you say <b>yes</b>.</div>
+      </div>
+      <aside class="pz-side">
+        <div class="pz-seg" id="pz-method">
+          <button type="button" data-method="delivery">Delivery</button>
+          <button type="button" data-method="pickup">Pickup</button>
+        </div>
+        <button type="button" class="pz-row" id="pz-where"><div><div class="pz-k" id="pz-where-k">Deliver to</div><div class="pz-v" id="pz-where-v"></div></div><i class="fa-solid fa-chevron-right"></i></button>
+        <button type="button" class="pz-row" id="pz-when"><div><div class="pz-k">When</div><div class="pz-v" id="pz-when-v">ASAP</div></div><i class="fa-solid fa-chevron-right"></i></button>
+        <button type="button" class="pz-row" id="pz-pay"><div><div class="pz-k">Pay with</div><div class="pz-v" id="pz-pay-v"></div></div><i class="fa-solid fa-chevron-right"></i></button>
+        <div class="pz-row pz-tiprow"><div class="pz-k">Tip</div><div class="pz-tips" id="pz-tips"></div></div>
+        <div class="pz-totals" id="pz-totals"></div>
+        <div class="pz-err" id="pz-cart-err" hidden></div>
+        <button type="button" class="pz-hold" id="pz-hold" disabled><i id="pz-hold-fill"></i><span id="pz-hold-text">Hold to place order</span><small id="pz-hold-sub"></small></button>
+      </aside>
+    </div>
+  </section>
+
+  <div class="pz-sheet" id="pz-sheet" hidden><div class="pz-sheet-in" id="pz-sheet-in"></div></div>
+  <div class="pz-toast" id="pz-toast" hidden></div>
+</div>
+<script src="{% static 'pizza/pizza.js' %}"></script>
+{% endblock %}
