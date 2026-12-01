@@ -5,7 +5,7 @@ APP_ID = "pizza"
 DEFAULT_TIP = 20
 
 spec = PluginSpec(
-    id=APP_ID,
+    id="pizza",  # the catalog reads the id from the source, so it must be a literal
     app="pizza",
     urls="pizza.urls",
     # Ordering by voice: look up the menu and past orders, build a cart, quote
