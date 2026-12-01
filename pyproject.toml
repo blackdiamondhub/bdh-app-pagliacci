@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "bdh-app-pagliacci"
-version = "0.1.0b4"
+version = "0.1.0b5"
 description = "Black Diamond Hub app: order Pagliacci Pizza from the kitchen screen or by voice, half & half done right"
 readme = "README.md"
 license = { text = "MIT" }
@@ -18,13 +18,13 @@ dependencies = [
 Source = "https://github.com/blackdiamondhub/bdh-app-pagliacci"
 
 [project.entry-points."blackdiamondhub.plugins"]
-pizza = "pizza.plugin:spec"
+pagliacci = "pagliacci_app.plugin:spec"
 
 [tool.setuptools.packages.find]
-include = ["pizza", "pizza.*"]
+include = ["pagliacci_app", "pagliacci_app.*"]
 
 [tool.setuptools.package-data]
-pizza = [
+pagliacci_app = [
     "templates/**/*",
     "static/**/*",
     "tests/fixtures/*.json",

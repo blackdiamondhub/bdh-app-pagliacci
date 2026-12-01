@@ -246,7 +246,7 @@ def forget_history():
 
 
 def context():
-    """Order-history summary (see :mod:`pizza.history`), cached in app state."""
+    """Order-history summary (see :mod:`pagliacci_app.history`), cached in app state."""
     from . import history
 
     cached = state().get("context")

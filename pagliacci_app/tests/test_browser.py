@@ -11,7 +11,7 @@ from django.contrib.staticfiles.testing import StaticLiveServerTestCase
 from django.test import tag
 from django.urls import reverse
 
-from pizza import assistant
+from pagliacci_app import assistant
 
 from . import fakes
 from .test_assistant import plain, run
@@ -46,7 +46,7 @@ class BrowserTests(StaticLiveServerTestCase):
         storage.set_state_backend(None)
         self.addCleanup(storage.set_state_backend, None)
         self.addCleanup(settings.set_store, settings._store)
-        self.broker = FakeBroker(install=True, app_id="pizza").start()
+        self.broker = FakeBroker(install=True, app_id="pagliacci").start()
         self.addCleanup(self.broker.stop)
         stack = contextlib.ExitStack()
         self.addCleanup(stack.close)
@@ -106,7 +106,7 @@ class BrowserTests(StaticLiveServerTestCase):
 
         from pagliacci.models import Menu
 
-        from pizza import service
+        from pagliacci_app import service
 
         raw = fakes.load("menu_cache.json")
         long_desc = ("Soppressata, pineapple, jalapenos, on mozzarella and our seasoned tomato sauce. Finished with "
@@ -132,7 +132,7 @@ class BrowserTests(StaticLiveServerTestCase):
         long_menu = Menu.from_raw(json.loads(json.dumps(raw)))
         stack = contextlib.ExitStack()
         self.addCleanup(stack.close)
-        stack.enter_context(patch("pizza.service.get_menu", lambda c, store_id=None: long_menu))
+        stack.enter_context(patch("pagliacci_app.service.get_menu", lambda c, store_id=None: long_menu))
         service.session.reset()
 
         check = r"""
@@ -171,7 +171,7 @@ class BrowserTests(StaticLiveServerTestCase):
             }
             return out;"""
         d = self.driver
-        d.get(self.live_server_url + reverse("pizza"))
+        d.get(self.live_server_url + reverse("pagliacci"))
         d.execute_script("localStorage.clear()")
         d.refresh()
         self.text_in("#pz-grid", "This season")
@@ -190,7 +190,7 @@ class BrowserTests(StaticLiveServerTestCase):
 
     def test_half_and_half_to_a_placed_order(self):
         d = self.driver
-        d.get(self.live_server_url + reverse("pizza"))
+        d.get(self.live_server_url + reverse("pagliacci"))
         d.execute_script("localStorage.clear()")
         d.refresh()
         self.text_in("#pz-tabs", "Beer & Wine")
@@ -234,7 +234,7 @@ class BrowserTests(StaticLiveServerTestCase):
 
     def test_a_short_tap_does_not_order(self):
         d = self.driver
-        d.get(self.live_server_url + reverse("pizza"))
+        d.get(self.live_server_url + reverse("pagliacci"))
         d.execute_script("localStorage.clear()")
         d.refresh()
         self.text_in("#pz-grid", "Extra Pepperoni")
@@ -254,7 +254,7 @@ class BrowserTests(StaticLiveServerTestCase):
             add="mushrooms")
         run(assistant.ADD_TO_ORDER, OWNER, item="brooklyn bridge", size="17", as_usual=False)
         token = plain(run(assistant.QUOTE_ORDER, OWNER, time="6:30 pm"))["quote_token"]
-        self.driver.get(self.live_server_url + reverse("pizza_confirm", args=[token]))
+        self.driver.get(self.live_server_url + reverse("pagliacci_confirm", args=[token]))
         self.text_in("#pz-confirm-body", "6:30 PM")
         self.shot("5-confirm")
         self.hold("#pz-hold")

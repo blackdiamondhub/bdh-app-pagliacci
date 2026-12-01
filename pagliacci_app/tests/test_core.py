@@ -3,13 +3,14 @@
 import ast
 import copy
 import datetime as dt
+import re
 from pathlib import Path
 
 from django.test import SimpleTestCase
 from pagliacci.models import OrderHistoryItem
 
-from pizza import cart as cartlib
-from pizza import history
+from pagliacci_app import cart as cartlib
+from pagliacci_app import history
 
 from . import fakes
 from .fakes import BASIL, BROOKLYN, CAESAR, EXTRA_PEPPERONI, MARGHERITA, MUSHROOMS, OLIVES
@@ -24,7 +25,7 @@ def half_and_half(left=MARGHERITA, right=EXTRA_PEPPERONI, size=3, lt=None, rt=No
 
 class PluginSourceTests(SimpleTestCase):
     def test_the_spec_id_is_a_literal_the_catalog_can_read(self):
-        from pizza.plugin import APP_ID
+        from pagliacci_app.plugin import APP_ID
 
         source = (Path(__file__).resolve().parent.parent / "plugin.py").read_text(encoding="utf-8")
         calls = [n for n in ast.walk(ast.parse(source))
@@ -33,6 +34,23 @@ class PluginSourceTests(SimpleTestCase):
         self.assertEqual(len(ids), 1)
         self.assertIsInstance(ids[0], ast.Constant)
         self.assertEqual(ids[0].value, APP_ID)
+
+    def test_nothing_still_uses_the_old_pizza_id(self):
+        # The app was renamed pizza -> pagliacci; "pizza" stays only as food (the Pizza tab, is_pizza...).
+        old_id = re.compile(
+            r"(from|import) pizza\b|\bpizza\.(plugin|urls|assistant|service|views|history|cart|tests)\b"
+            r"|/pizza/|\bpizza__|['\"]pizza_(menu|token|price|quote|slots|place|confirm)"
+            r"|^\s*pizza\s*=\s*\"|(url|reverse\()\s*['\"]pizza['\"]|app_id\s*[=:]\s*['\"]?pizza\b|\bid\s*=\s*['\"]pizza['\"]"
+            r"|\(['\"]pizza['\"],\s*['\"](email|password|default_tip|store_id|require_pin_guest|order_pin)")
+        package = Path(__file__).resolve().parent.parent
+        root = package.parent
+        files = [p for p in package.rglob("*") if p.suffix in {".py", ".html", ".js", ".css", ".json"}
+                 and p != Path(__file__).resolve() and "fixtures" not in p.parts]
+        files += [p for p in [root / "pyproject.toml", root / "README.md", *root.glob(".github/workflows/*.yml")]
+                  if p.exists()]
+        hits = [f"{p.relative_to(root)}:{n}: {line.strip()}" for p in files
+                for n, line in enumerate(p.read_text(encoding="utf-8").splitlines(), 1) if old_id.search(line)]
+        self.assertEqual(hits, [])
 
 
 class WireTests(SimpleTestCase):

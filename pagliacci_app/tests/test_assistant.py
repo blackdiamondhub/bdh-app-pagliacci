@@ -10,7 +10,7 @@ from bdh_sdk.tools import ToolError
 from django.test import TransactionTestCase
 from pagliacci.models import OrderHistoryItem
 
-from pizza import assistant, service
+from pagliacci_app import assistant, service
 
 from . import fakes
 from .fakes import BASIL, MARGHERITA, MUSHROOMS
@@ -28,7 +28,7 @@ class BrokerMixin:
         self.addCleanup(storage.set_state_backend, None)
         saved = settings._store
         self.addCleanup(settings.set_store, saved)
-        self.broker = FakeBroker(install=True, app_id="pizza")
+        self.broker = FakeBroker(install=True, app_id="pagliacci")
         self.broker.start()
         self.addCleanup(self.broker.stop)
         stack = contextlib.ExitStack()
@@ -80,7 +80,7 @@ class ToolListTests(TransactionTestCase):
         place = next(t for t in assistant.tools() if t.id == assistant.PLACE_ORDER)
         self.assertTrue(place.touch)
         path = assistant.confirm_path("abc123")
-        self.assertEqual(path, "/pizza/confirm/abc123/")
+        self.assertEqual(path, "/pagliacci/confirm/abc123/")
         self.assertTrue(app_path(path))
 
 
@@ -129,7 +129,7 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
                     if line[side]["MenuItem"] == MARGHERITA:
                         line[side]["Toppings"] = [MUSHROOMS, -BASIL]
         history = [OrderHistoryItem.model_validate(o) for o in raw]
-        with patch("pizza.service.list_orders", lambda c, page=1, page_size=50: history):
+        with patch("pagliacci_app.service.list_orders", lambda c, page=1, page_size=50: history):
             service.session.reset()
             out = run(assistant.ADD_TO_ORDER, item="margherita")
         self.assertEqual(out["added"], "17-inch Margherita (add mushrooms, no basil (after baking))")
@@ -178,7 +178,7 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
             r.Total += 1
             return r
 
-        with patch("pizza.service.price_order", dearer), self.assertRaisesRegex(ToolError, "changed"):
+        with patch("pagliacci_app.service.price_order", dearer), self.assertRaisesRegex(ToolError, "changed"):
             run(assistant.PLACE_ORDER, quote_token=token)
         self.assert_nothing_ordered()
 
@@ -200,8 +200,8 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
         self.mocks["submit"].assert_called_once()
 
     def test_guest_mode_pin(self):
-        self.broker.settings[("pizza", "require_pin_guest")] = True
-        self.broker.secrets[("pizza", "order_pin")] = "2468"
+        self.broker.settings[("pagliacci", "require_pin_guest")] = True
+        self.broker.secrets[("pagliacci", "order_pin")] = "2468"
         out = self.build_two_pizzas(GUEST)
         self.assertIn("PIN", out["pin"])
         with self.assertRaisesRegex(ToolError, "PIN"):
@@ -228,7 +228,7 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
         token = quoted["result"]["quote_token"]
         self.assertIn("6:30 PM", quoted["result"]["readback"])
         self.assertTrue(quoted.get("shown"), quoted)
-        self.assertEqual([p["path"] for p in self.broker.screen_pages], [f"/pizza/confirm/{token}/"])
+        self.assertEqual([p["path"] for p in self.broker.screen_pages], [f"/pagliacci/confirm/{token}/"])
         # While the hub's "needs a tap" setting is on (its default), voice can't place it at all...
         refused = sdk_tools.call_tool(session, assistant.PLACE_ORDER, {"quote_token": token})
         self.assertFalse(refused["ok"])

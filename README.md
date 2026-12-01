@@ -1,6 +1,6 @@
 # bdh-app-pagliacci
 
-BlackDiamondHub plugin app (id `pizza`): order **Pagliacci Pizza** from the kitchen screen or by
+BlackDiamondHub plugin app (id `pagliacci`, Python package `pagliacci_app` because the `pagliacci` client library owns that import name): order **Pagliacci Pizza** from the kitchen screen or by
 voice, with a half & half builder that's easier than Pagliacci's own site. Built on the
 [`pagliacci`](https://github.com/sslivins/pagliacci-mcp) client library.
 
@@ -38,7 +38,7 @@ On the hub's **Settings → Pagliacci** page.
 ## Voice
 
 The assistant can order through these tools (every mode: guest, dashboard and owner). The hub only
-offers them when `pizza` is in its `assistant_apps` setting (Settings > Location > Assistant), and
+offers them when `pagliacci` is in its `assistant_apps` setting (Settings > Location > Assistant), and
 the ordering tools in dashboard mode only when `assistant_dashboard_control` allows it.
 
 | Tool | Does |
@@ -50,7 +50,7 @@ the ordering tools in dashboard mode only when `assistant_dashboard_control` all
 | `quote_order` | Prices the draft for a time that must be said ("ASAP or a later time?" is always asked). Returns the readback (number of pizzas, each pie and half with its changes, address, time, subtotal, tip %, total, card) and a `quote_token`. |
 | `place_order` | Places the order for `quote_token`, only after the readback was read out and answered with a clear yes. A different token, a changed draft, a changed price or a quote older than 30 minutes is refused. |
 
-The quote also saves a confirm page, `/pizza/confirm/<token>/`, which shows the order like the cart
+The quote also saves a confirm page, `/pagliacci/confirm/<token>/`, which shows the order like the cart
 (split-pie thumbnails, each half's changes, address, time, totals) with **Hold to confirm** and
 **Cancel**. The quote returns it as `ToolResult(..., show=...)`, so it pops up on the screen the
 conversation is on and the assistant asks to tap Confirm. `place_order` is `Tool(touch=True)`:
@@ -73,11 +73,11 @@ addresses or cards.
 ```
 python -m bdh_sdk.lint .
 # from a BlackDiamondHub checkout, with this app pip-installed into its venv:
-python manage.py test pizza --settings=BlackDiamondHub.settings_test --exclude-tag=selenium
-python manage.py test pizza --settings=BlackDiamondHub.settings_test --tag=selenium   # needs Chrome
+python manage.py test pagliacci_app --settings=BlackDiamondHub.settings_test --exclude-tag=selenium
+python manage.py test pagliacci_app --settings=BlackDiamondHub.settings_test --tag=selenium   # needs Chrome
 ```
 
-The tests never reach Pagliacci: `pizza/tests/fakes.py` patches every call and replaces the
+The tests never reach Pagliacci: `pagliacci_app/tests/fakes.py` patches every call and replaces the
 order submit with a mock.
 
 CI runs the app's tests in the hub and the container smoke test (`app-ci.yml`); merges to `main`

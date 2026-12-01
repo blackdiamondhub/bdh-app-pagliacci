@@ -61,7 +61,7 @@ def _guarded(fn):
 
 
 def index(request):
-    return render(request, "pizza/index.html", {"pin_required": service.pin_required(_mode(request))})
+    return render(request, "pagliacci/index.html", {"pin_required": service.pin_required(_mode(request))})
 
 
 @require_GET
@@ -155,7 +155,7 @@ def confirm(request, token):
         q["pizzas"] = sum(d["qty"] for d in q["lines"] if d["pizza"])
     except ToolError as e:
         q, problem = None, _screen_msg(e)
-    return render(request, "pizza/confirm.html", {
+    return render(request, "pagliacci/confirm.html", {
         "q": q, "problem": problem, "token": token,
         "pin_required": service.pin_required(_mode(request)),
     })
