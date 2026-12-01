@@ -261,3 +261,28 @@ class BrowserTests(StaticLiveServerTestCase):
         self.text_in("#pz-result", "777001")
         self.shot("6-confirmed")
         self.mocks["submit"].assert_called_once()
+
+
+    def test_voice_draft_page(self):
+        """The draft popup: every line inside the page and the hint beside it, nothing to tap."""
+        from selenium.webdriver.common.by import By
+
+        run(assistant.ADD_TO_ORDER, OWNER, item="margherita", half2="extra pepperoni", size="17",
+            add="mushrooms")
+        run(assistant.ADD_TO_ORDER, OWNER, item="brooklyn bridge", size="17", as_usual=False)
+        run(assistant.ADD_TO_ORDER, OWNER, item="caesar salad")
+        self.driver.get(self.live_server_url + reverse("pagliacci_draft"))
+        self.text_in("#pz-draft-body", "Brooklyn Bridge")
+        self.shot("7-draft")
+        d = self.driver
+        page = d.execute_script("return [window.innerWidth, window.innerHeight]")
+        rows = d.find_elements(By.CSS_SELECTOR, "#pz-draft-body .pz-ln")
+        self.assertEqual(len(rows), 3)
+        for el in [*rows, self.css("#pz-next")]:
+            r = el.rect
+            self.assertGreaterEqual(r["x"], 0)
+            self.assertLessEqual(r["x"] + r["width"], page[0] + 1, el.text)
+            self.assertLessEqual(r["y"] + r["height"], page[1] + 1, el.text)
+            self.assertTrue(el.is_displayed())
+        self.assertEqual(d.find_elements(By.CSS_SELECTOR, "button, form, #pz-hold"), [])
+        self.mocks["submit"].assert_not_called()

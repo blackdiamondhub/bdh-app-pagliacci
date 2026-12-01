@@ -218,3 +218,25 @@ class ConfirmPageTests(BrokerMixin, TransactionTestCase):
             self.assert_nothing_ordered()
             self.assertEqual(self.act(token, {"pin": "2468"}).json()["status"], "placed")
 
+
+
+
+class DraftPageTests(BrokerMixin, TransactionTestCase):
+    def test_shows_the_draft_with_nothing_to_tap(self):
+        run(assistant.ADD_TO_ORDER, OWNER, item="margherita", half2="extra pepperoni", size="17",
+            add="mushrooms")
+        run(assistant.ADD_TO_ORDER, OWNER, item="caesar salad")
+        view = self.client.get(reverse("pagliacci_draft"))
+        self.assertEqual(view.status_code, 200)
+        self.assertEqual(view["Cache-Control"], "no-store")
+        for text in ("1 pizza so far", "Half &amp; half", "Margherita", "Extra Pepperoni", "mushrooms",
+                     "Caesar Salad", "to price it"):
+            self.assertContains(view, text)
+        for control in ("pz-hold", "Hold to confirm", "Confirm", "<button", "<form", "confirm.js"):
+            self.assertNotContains(view, control)
+        self.assert_nothing_ordered()
+
+    def test_empty_draft(self):
+        view = self.client.get(reverse("pagliacci_draft"))
+        self.assertContains(view, "Nothing in the order yet")
+        self.assertNotContains(view, "<button")

@@ -1,0 +1,20 @@
+{# One row per order line: the mini pie, size, each half and its changes. #}
+{% for d in lines %}
+<div class="pz-ln">
+  {% if d.split %}
+  <div class="pz-mini"><div class="pz-half l"><img src="{{ d.halves.0.image|default:d.halves.0.photo }}" alt=""></div><div class="pz-half r"><img src="{{ d.halves.1.image|default:d.halves.1.photo }}" alt=""></div><div class="pz-cut"></div></div>
+  {% else %}
+  <div class="pz-mini{% if not d.pizza %} flat{% endif %}"><div class="pz-half"><img src="{{ d.halves.0.image|default:d.halves.0.photo }}" alt=""></div></div>
+  {% endif %}
+  <div class="t">
+    <b>{% if d.qty > 1 %}{{ d.qty }} &times; {% endif %}{% if d.split %}{{ d.size }} Half &amp; half{% else %}{% if d.size and d.size != "Each" %}{{ d.size }} {% endif %}{{ d.title }}{% endif %}</b>
+    {% if d.split %}
+    <div>&#9680; {{ d.halves.0.name }}{% if d.halves.0.changes %} &middot; {{ d.halves.0.changes }}{% endif %}</div>
+    <div>&#9681; {{ d.halves.1.name }}{% if d.halves.1.changes %} &middot; {{ d.halves.1.changes }}{% endif %}</div>
+    {% else %}
+    <div>{% if d.halves.0.changes %}{{ d.halves.0.changes }}{% elif d.pizza %}as is{% endif %}</div>
+    {% endif %}
+  </div>
+  {% if d.price is not None %}<div class="p">${{ d.price|floatformat:2 }}</div>{% endif %}
+</div>
+{% endfor %}

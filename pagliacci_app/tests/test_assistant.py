@@ -84,6 +84,57 @@ class ToolListTests(TransactionTestCase):
         self.assertTrue(app_path(path))
 
 
+class DraftOnScreenTests(BrokerMixin, TransactionTestCase):
+    """Every tool that changes or describes the draft puts it on the screen (the assistant once said
+    "it's on the screen" after reorder_last when nothing was)."""
+
+    NOT_THE_DRAFT = {assistant.ORDER_CONTEXT, assistant.SEARCH_MENU, assistant.LIST_TIMES, assistant.PLACE_ORDER}
+    ARGS = {
+        assistant.ADD_TO_ORDER: {"item": "margherita", "half2": "extra pepperoni", "size": "17"},
+        assistant.REMOVE_FROM_ORDER: {"line": 1},
+        assistant.QUOTE_ORDER: {"time": "6:30 pm"},
+    }
+
+    def test_every_draft_tool_shows_a_page(self):
+        from bdh_sdk.tools import ToolResult, app_path
+
+        draft_tools = [t.id for t in assistant.tools() if t.id not in self.NOT_THE_DRAFT]
+        self.assertEqual(set(draft_tools) - set(self.ARGS), {assistant.REORDER_LAST, assistant.SHOW_ORDER})
+        order = [assistant.REORDER_LAST, assistant.SHOW_ORDER, assistant.REMOVE_FROM_ORDER,
+                 assistant.ADD_TO_ORDER, assistant.QUOTE_ORDER]
+        self.assertEqual(sorted(order), sorted(draft_tools))
+        for tool in order:
+            with self.subTest(tool=tool):
+                result = run(tool, **self.ARGS.get(tool, {}))
+                self.assertIsInstance(result, ToolResult)
+                self.assertTrue(result.show and app_path(result.show), result.show)
+                if tool != assistant.QUOTE_ORDER:
+                    self.assertTrue(result.show.startswith("/pagliacci/draft/"), result.show)
+                    self.assertIn("only if 'shown'", result.answer["screen"])
+        result = run(assistant.REMOVE_FROM_ORDER, all=True)
+        self.assertTrue(result.show.startswith("/pagliacci/draft/"))
+        self.assert_nothing_ordered()
+
+    def test_each_edit_gets_a_fresh_draft_page(self):
+        first = run(assistant.ADD_TO_ORDER, item="margherita").show
+        time.sleep(0.01)
+        second = run(assistant.ADD_TO_ORDER, item="brooklyn bridge").show
+        self.assertNotEqual(first, second)
+
+    def test_reorder_last_through_a_voice_session_is_shown(self):
+        from bdh_sdk import tools as sdk_tools
+
+        self.broker.staff_screens = {"kitchen"}
+        for tool in assistant.tools(mode=OWNER):
+            self.broker.add_tool(tool, lambda a, t=tool.id: assistant.run_tool(t, a, mode=OWNER))
+        session = sdk_tools.open_session(screen="kitchen")
+        out = sdk_tools.call_tool(session, assistant.REORDER_LAST, {})
+        self.assertTrue(out["ok"], out)
+        self.assertTrue(out.get("shown"), out)
+        self.assertTrue(self.broker.screen_pages[-1]["path"].startswith("/pagliacci/draft/?v="))
+        self.assert_nothing_ordered()
+
+
 class ConversationTests(BrokerMixin, TransactionTestCase):
     def build_two_pizzas(self, mode=OWNER):
         run(assistant.ADD_TO_ORDER, mode, item="margarita", half2="extra pepperoni", size="17 inch",
@@ -131,15 +182,15 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
         history = [OrderHistoryItem.model_validate(o) for o in raw]
         with patch("pagliacci_app.service.list_orders", lambda c, page=1, page_size=50: history):
             service.session.reset()
-            out = run(assistant.ADD_TO_ORDER, item="margherita")
+            out = plain(run(assistant.ADD_TO_ORDER, item="margherita"))
         self.assertEqual(out["added"], "17-inch Margherita (add mushrooms, no basil (after baking))")
         self.assertIn("the usual way", out["applied"])
         self.assertIn("the usual size", out["applied"])
-        plain_pie = run(assistant.ADD_TO_ORDER, item="margherita", size="11", as_usual=False)
+        plain_pie = plain(run(assistant.ADD_TO_ORDER, item="margherita", size="11", as_usual=False))
         self.assertEqual(plain_pie["added"], "11-inch Margherita")
 
     def test_reorder_last(self):
-        out = run(assistant.REORDER_LAST)
+        out = plain(run(assistant.REORDER_LAST))
         self.assertEqual(out["order"], ["1. 17-inch half Margherita, half Extra Pepperoni",
                                         "2. large Caesar Salad"])
 
@@ -194,7 +245,7 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
         self.assertEqual((req.IsTimed, req.Timing, req.Tip, req.Building),
                          (True, q["slot"], q["tip"], q["building"]["id"]))
         self.assertEqual(len(req.Lines), 2)
-        self.assertEqual(run(assistant.SHOW_ORDER)["order"], [])
+        self.assertEqual(plain(run(assistant.SHOW_ORDER))["order"], [])
         with self.assertRaisesRegex(ToolError, "isn't the latest quote"):
             run(assistant.PLACE_ORDER, quote_token=out["quote_token"])
         self.mocks["submit"].assert_called_once()

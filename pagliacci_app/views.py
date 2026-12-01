@@ -179,3 +179,19 @@ def confirm_place(request, token):
         return _error(_screen_msg(e), status=status)
     result.pop("quote", None)
     return JsonResponse(result)
+
+
+def draft(request):
+    """The voice order so far (popped up while it's being built): no prices, nothing to tap."""
+    from . import assistant
+
+    lines, problem = assistant._draft(), ""
+    try:
+        shown = [cartlib.describe(service.menu(), ln) for ln in lines] if lines else []
+    except (service.NotConfigured, PagliacciError) as e:
+        shown, problem = [], service.explain(e) if isinstance(e, PagliacciError) else str(e)
+    response = render(request, "pagliacci/draft.html", {
+        "lines": shown, "problem": problem, "pizzas": sum(d["qty"] for d in shown if d["pizza"]),
+    })
+    response["Cache-Control"] = "no-store"
+    return response
