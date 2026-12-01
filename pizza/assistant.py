@@ -9,9 +9,9 @@ The flow the tool descriptions steer the assistant through:
    usual size and tweaks for it.
 3. ``quote_order`` needs a time (ASAP or a slot; never assumed) and returns
    a read-back plus a ``quote_token``.
-4. The quote is also a confirm page (``/pizza/confirm/<quote_token>/``);
-   with an SDK that has ``ToolResult(show=...)`` it pops up on the screen the
-   conversation is on, and tapping Confirm there places the order.
+4. The quote is also a confirm page (``/confirm/<quote_token>/``), returned as
+   ``ToolResult(show=...)`` so it pops up on the screen the conversation is
+   on; tapping Confirm there places the order.
 5. ``place_order`` (voice) only takes that token, so what gets ordered is
    exactly what was read back, at that price. It's flagged ``touch``: while
    the hub's "needs a physical tap" setting is on, the hub won't run it from
@@ -23,15 +23,12 @@ primary card.
 
 from __future__ import annotations
 
-import dataclasses
 import datetime as dt
-import inspect
 import logging
 import time
 
 from bdh_sdk import DASHBOARD, GUEST, OWNER
-from bdh_sdk import tools as sdk_tools
-from bdh_sdk.tools import Tool, ToolError
+from bdh_sdk.tools import Tool, ToolError, ToolResult
 from django.urls import reverse
 from pagliacci.exceptions import PagliacciError
 
@@ -39,34 +36,6 @@ from . import cart as cartlib
 from . import service
 
 log = logging.getLogger(__name__)
-
-# Newer SDKs: ToolResult(answer, show=...) pops an app page up on the screen
-# the conversation is on, and Tool(touch=True) marks tools that need a tap.
-# Older ones have neither; the tools then answer plainly.
-ToolResult = getattr(sdk_tools, "ToolResult", None)
-
-
-def _tool_accepts(name):
-    if dataclasses.is_dataclass(Tool):
-        return name in {f.name for f in dataclasses.fields(Tool)}
-    try:
-        return name in inspect.signature(Tool).parameters
-    except (TypeError, ValueError):
-        return False
-
-
-TOUCH = {"touch": True} if _tool_accepts("touch") else {}
-
-
-def can_show():
-    return ToolResult is not None
-
-
-def answer(data, *, show=None):
-    """``data``, with ``show`` popped up on screen when the SDK can."""
-    if show and ToolResult is not None:
-        return ToolResult(data, show=show)
-    return data
 
 MODES = frozenset({GUEST, DASHBOARD, OWNER})
 DRAFT_KEY = "voice_cart"
@@ -165,7 +134,7 @@ def tools(mode=None):
                  "pin": {"type": "string", "maxLength": 12,
                          "description": "Ordering PIN, only when quote_order said one is needed."},
              }, "required": ["quote_token"]},
-             modes=MODES, confirm=True, **TOUCH),
+             modes=MODES, confirm=True, touch=True),
     ]
 
 
@@ -397,6 +366,8 @@ def readback(q):
 
 
 def confirm_path(token):
+    """The confirm page's path in the app, as ``ToolResult(show=)`` takes it (the hub serves it
+    from ``/apps/pizza/_bare<path>``)."""
     return reverse("pizza_confirm", args=[token])
 
 
@@ -412,16 +383,13 @@ def _quote_order(args, mode):
                                     "slot": q["slot"], "tip_pct": q["tip_pct"], "card": q["card"]["id"],
                                     "building": q["building"]["id"] if q["building"] else None,
                                     "at": time.time(), "view": view})
-    out = {"readback": readback(q), "quote_token": q["token"]}
-    if can_show():
-        out["next"] = ("Read the readback out in full, then say: 'I've put it on the screen - tap Confirm if it "
-                       "looks right.' Or, on a clear spoken yes, call place_order with this quote_token.")
-    else:
-        out["next"] = ("Read the readback out in full, then ask 'Sound good?'. Only on a clear yes, call "
-                       "place_order with this quote_token.")
+    out = {"readback": readback(q), "quote_token": q["token"],
+           "next": ("Read the readback out in full and ask 'Sound good?'. The order is also on the screen "
+                    "(if 'shown'): say 'tap Confirm on the screen if it looks right'. Only on a clear yes "
+                    "call place_order with this quote_token.")}
     if service.pin_required(mode):
         out["pin"] = "Guest ordering needs the ordering PIN: ask for it and pass it to place_order."
-    return answer(out, show=confirm_path(q["token"]))
+    return ToolResult(out, show=confirm_path(q["token"]))
 
 
 def saved_quote(token):

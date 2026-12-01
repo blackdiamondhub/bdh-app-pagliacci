@@ -52,10 +52,11 @@ the ordering tools in dashboard mode only when `assistant_dashboard_control` all
 
 The quote also saves a confirm page, `/pizza/confirm/<token>/`, which shows the order like the cart
 (split-pie thumbnails, each half's changes, address, time, totals) with **Hold to confirm** and
-**Cancel**. With an SDK that has `ToolResult(..., show=...)` the quote pops this page up on the
-screen the conversation is on, and the assistant asks to tap Confirm; with one that has
-`Tool(touch=True)` the `place_order` tool is marked as needing a tap. Both are picked up
-automatically when the SDK has them.
+**Cancel**. The quote returns it as `ToolResult(..., show=...)`, so it pops up on the screen the
+conversation is on and the assistant asks to tap Confirm. `place_order` is `Tool(touch=True)`:
+while the hub's "voice purchases need a tap" setting is on (its default) the hub won't run it from
+voice, and the tap on the confirm page is the only way to order. With that setting off it still
+needs the read-back `quote_token` and a spoken yes.
 
 ## Safety
 

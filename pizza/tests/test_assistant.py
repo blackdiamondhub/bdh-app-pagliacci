@@ -1,7 +1,6 @@
 """Voice tools: preferences, building a half & half, the readback, and what it takes to order."""
 
 import contextlib
-import dataclasses
 import time
 from unittest.mock import patch
 
@@ -75,30 +74,14 @@ class ToolListTests(TransactionTestCase):
         self.assertIn("never assume ASAP", tools[assistant.QUOTE_ORDER])
         self.assertIn("clearly said yes", tools[assistant.PLACE_ORDER])
 
-    def test_new_sdk_features_are_picked_up_when_present(self):
-        @dataclasses.dataclass
-        class NewTool:
-            id: str
-            touch: bool = False
+    def test_quote_pops_the_confirm_page_up_and_placing_needs_a_tap(self):
+        from bdh_sdk.tools import app_path
 
-        @dataclasses.dataclass
-        class NewResult:
-            answer: object
-            show: str = ""
-
-        with patch.object(assistant, "Tool", NewTool):
-            self.assertTrue(assistant._tool_accepts("touch"))
-            self.assertFalse(assistant._tool_accepts("sparkle"))
-        with patch.object(assistant, "ToolResult", NewResult):
-            self.assertTrue(assistant.can_show())
-            self.assertEqual(assistant.answer({"a": 1}, show="/pizza/confirm/x/"),
-                             NewResult({"a": 1}, show="/pizza/confirm/x/"))
-        with patch.object(assistant, "ToolResult", None):
-            self.assertFalse(assistant.can_show())
-            self.assertEqual(assistant.answer({"a": 1}, show="/pizza/confirm/x/"), {"a": 1})
-        if assistant.TOUCH:
-            place = next(t for t in assistant.tools() if t.id == assistant.PLACE_ORDER)
-            self.assertTrue(place.touch)
+        place = next(t for t in assistant.tools() if t.id == assistant.PLACE_ORDER)
+        self.assertTrue(place.touch)
+        path = assistant.confirm_path("abc123")
+        self.assertEqual(path, "/pizza/confirm/abc123/")
+        self.assertTrue(app_path(path))
 
 
 class ConversationTests(BrokerMixin, TransactionTestCase):
@@ -231,14 +214,28 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
     def test_through_a_hub_voice_session(self):
         from bdh_sdk import tools as sdk_tools
 
-        for tool in assistant.tools(mode=DASHBOARD):
-            self.broker.add_tool(tool, lambda a, t=tool.id: assistant.run_tool(t, a, mode=DASHBOARD))
-        session = sdk_tools.open_session()
+        self.broker.staff_screens = {"kitchen"}  # MI's kitchen screen is signed in as admin
+        for tool in assistant.tools(mode=OWNER):
+            self.broker.add_tool(tool, lambda a, t=tool.id: assistant.run_tool(t, a, mode=OWNER))
+        session = sdk_tools.open_session(screen="kitchen")
         listed = {t["name"] for t in sdk_tools.list_tools(session)}
         self.assertIn(assistant.PLACE_ORDER, listed)
         ok = sdk_tools.call_tool(session, assistant.ORDER_CONTEXT, {})
         self.assertTrue(ok["ok"], ok)
-        refused = sdk_tools.call_tool(session, assistant.PLACE_ORDER, {"quote_token": "abc"})
+        sdk_tools.call_tool(session, assistant.ADD_TO_ORDER, {"item": "brooklyn bridge", "size": "17"})
+        quoted = sdk_tools.call_tool(session, assistant.QUOTE_ORDER, {"time": "6:30 pm"})
+        self.assertTrue(quoted["ok"], quoted)
+        token = quoted["result"]["quote_token"]
+        self.assertIn("6:30 PM", quoted["result"]["readback"])
+        self.assertTrue(quoted.get("shown"), quoted)
+        self.assertEqual([p["path"] for p in self.broker.screen_pages], [f"/pizza/confirm/{token}/"])
+        # While the hub's "needs a tap" setting is on (its default), voice can't place it at all...
+        refused = sdk_tools.call_tool(session, assistant.PLACE_ORDER, {"quote_token": token})
         self.assertFalse(refused["ok"])
+        self.assertTrue(refused.get(sdk_tools.NEEDS_TOUCH), refused)
+        self.assert_nothing_ordered()
+        # ...and with it off, only the read-back quote goes through.
+        self.broker.touch_needs_tap = False
+        refused = sdk_tools.call_tool(session, assistant.PLACE_ORDER, {"quote_token": "abc"})
         self.assertIn("latest quote", refused["error"])
         self.assert_nothing_ordered()
