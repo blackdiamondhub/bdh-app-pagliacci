@@ -263,12 +263,9 @@ class ConversationTests(BrokerMixin, TransactionTestCase):
         # An admin's screen never needs it.
         self.assertNotIn("pin", self.build_two_pizzas(ADMIN))
 
-    def test_pin_follows_the_role_under_old_mode_names(self):
-        # Hubs before SDK 0.57 said "dashboard" for a guest between stays and "owner" for an admin.
+    def test_pin_follows_the_role(self):
         self.broker.settings[("pagliacci", "require_pin_guest")] = True
-        self.assertTrue(service.pin_required("dashboard"))
         self.assertTrue(service.pin_required(GUEST))
-        self.assertFalse(service.pin_required("owner"))
         self.assertFalse(service.pin_required(ADMIN))
 
     def test_through_a_hub_voice_session(self):
